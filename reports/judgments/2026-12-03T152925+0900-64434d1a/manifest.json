@@ -1,0 +1,27 @@
+{
+  "run_id": "2026-12-03T152925+0900-64434d1a",
+  "status": "complete",
+  "started_at": "2026-12-03T15:29:25.571504+09:00",
+  "candidate_ids": [
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b12949",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b12940",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b12939",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b12938",
+    "pr:ggml-org/llama.cpp|33583",
+    "pr:ggml-org/llama.cpp|33579",
+    "pr:vllm-project/vllm|71484",
+    "pr:vllm-project/vllm|71479",
+    "pr:vllm-project/vllm|71472",
+    "pr:vllm-project/vllm|71471",
+    "pr:vllm-project/vllm|71468",
+    "pr:vllm-project/vllm|71463",
+    "pr:ollama/ollama|20115",
+    "pr:ollama/ollama|20113",
+    "arxiv|http://arxiv.org/abs/2612.04106v1",
+    "arxiv|http://arxiv.org/abs/2612.03629v1",
+    "arxiv|http://arxiv.org/abs/2612.01130v2"
+  ],
+  "evidence_checked_at": "2026-12-03T06:30:30+00:00",
+  "presentation_updated_at": "2026-12-03T15:34:25.916058+09:00",
+  "input_sha256": "fa7858d851541348bf3eab78d23d47f6da99b4391ce5df89a9a64f311696e5d4"
+}

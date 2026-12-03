@@ -1,0 +1,282 @@
+#!/usr/bin/env python3
+"""Run a manual verification batch. No scheduling or Git publishing."""
+import argparse
+from datetime import datetime, timezone, timedelta
+import fcntl
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import tempfile
+from urllib.parse import urlsplit
+import uuid
+
+from update_readme import START, END, render
+
+BASE = Path(__file__).resolve().parent
+JST = timezone(timedelta(hours=9))
+DECISIONS = ('要検討', '要実測', '保留', '対象外')
+ICONS = dict(zip(DECISIONS, ('🟢', '🔵', '🟡', '⚪')))
+
+
+def write_json(path, data):
+    atomic_write(path, json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+
+
+def atomic_write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temp = None
+    try:
+        with tempfile.NamedTemporaryFile('w', encoding='utf-8', dir=path.parent, delete=False) as f:
+            temp = Path(f.name)
+            f.write(text)
+        os.replace(temp, path)
+    finally:
+        if temp:
+            temp.unlink(missing_ok=True)
+
+
+def identity(item):
+    return item['source'] + '|' + item['key']
+
+
+def pending_items(items_path, reviewed):
+    unique = {}
+    if not items_path.exists():
+        return []
+    for number, line in enumerate(items_path.read_text(encoding='utf-8').splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            item = json.loads(line)
+            key = identity(item)
+            if not all(isinstance(item.get(k), str) and item[k] for k in ('source', 'key', 'title', 'url')):
+                raise ValueError('required fields missing')
+        except (ValueError, KeyError, TypeError) as e:
+            raise ValueError(f'items.jsonl line {number}: {e}') from e
+        url = urlsplit(item['url'])
+        if url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password:
+            raise ValueError(f'items.jsonl line {number}: invalid URL')
+        if key not in reviewed:
+            unique[key] = item
+    return list(unique.values())
+
+
+def validate_result(result, items):
+    if not isinstance(result.get('summary'), str) or not result['summary'].strip():
+        raise ValueError('empty summary')
+    candidates = result.get('candidates')
+    if not isinstance(candidates, list):
+        raise ValueError('missing candidates')
+    expected = {identity(it) for it in items}
+    actual = [c.get('id') for c in candidates]
+    if len(actual) != len(set(actual)) or set(actual) != expected:
+        raise ValueError('candidate IDs do not match input')
+    for c in candidates:
+        if c.get('decision') not in DECISIONS or c.get('verification_status') not in ('complete', 'failed'):
+            raise ValueError('invalid decision/status')
+        for key in ('change', 'reason', 'environment', 'next_action'):
+            if not isinstance(c.get(key), str) or not c[key].strip():
+                raise ValueError(f'missing {key}')
+        for key in ('claims', 'negative', 'unknowns', 'sources'):
+            if not isinstance(c.get(key), list):
+                raise ValueError(f'missing {key}')
+        for key in ('claims', 'negative', 'unknowns'):
+            if not all(isinstance(x, str) for x in c[key]):
+                raise ValueError(f'invalid {key}')
+        if c['verification_status'] == 'complete' and not c['sources']:
+            raise ValueError('complete candidate without evidence')
+        for source in c['sources']:
+            u = urlsplit(source['url'])
+            if u.scheme != 'https' or not u.hostname or u.username or u.password:
+                raise ValueError('invalid source URL')
+            checked = datetime.fromisoformat(source['checked_at'].replace('Z', '+00:00'))
+            if checked.tzinfo is None or checked > datetime.now(timezone.utc) + timedelta(minutes=5):
+                raise ValueError('invalid source timestamp')
+            if not isinstance(source.get('finding'), str) or not source['finding'].strip():
+                raise ValueError('missing source finding')
+    return candidates
+
+
+def md(text):
+    # Keep untrusted titles and model output from injecting tables, HTML, or summary markers.
+    return (str(text).replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+            .replace('|', '&#124;').replace('\n', ' ').replace('\r', ' ')
+            .replace('[', '\\[').replace(']', '\\]'))
+
+
+def safe_url(url):
+    return url.replace(' ', '%20').replace('(', '%28').replace(')', '%29').replace('<', '%3C').replace('>', '%3E')
+
+
+def render_reports(result, items, run_id, now):
+    index = {identity(it): it for it in items}
+    candidates = result['candidates']
+    complete = sum(c['verification_status'] == 'complete' for c in candidates)
+    counts = [sum(c['decision'] == d for c in candidates) for d in DECISIONS]
+    stamps = [s['checked_at'] for c in candidates for s in c['sources']]
+    evidence = max((datetime.fromisoformat(t.replace('Z', '+00:00')) for t in stamps), default=None)
+    input_times = [datetime.fromisoformat(it['fetched'].replace('Z', '+00:00')) for it in items if it.get('fetched')]
+    input_time = max(input_times).astimezone(JST).isoformat() if input_times else '未記録'
+    summary = ['## 最新の検証', '', '| 表示更新（JST） | 根拠確認（JST） | 入力の検知（JST） |', '| --- | --- | --- |',
+               f'| {now:%Y-%m-%d %H:%M:%S} | {evidence.astimezone(JST).isoformat() if evidence else "未確認"} | {input_time} |', '',
+               f'検証完了 {complete}件 ／ 検証不能 {len(candidates)-complete}件。検証不能の候補は次回再試行します。', '',
+               '| 要検討 | 要実測 | 保留 | 対象外 |', '| :---: | :---: | :---: | :---: |',
+               '| ' + ' | '.join(f'{n}件' for n in counts) + ' |', '', md(result['summary']), '',
+               '| 新着 | 更新内容 | 判定 | 評価環境 |', '| --- | --- | --- | --- |']
+    for c in candidates:
+        it = index[c['id']]
+        status = ICONS[c['decision']] + ' ' + c['decision']
+        if c['verification_status'] == 'failed':
+            status += '（検証不能）'
+        summary.append(f"| 🆕 NEW [{md(it['title'])}]({safe_url(it['url'])}) | {md(c['change'][:140]) + ('…' if len(c['change']) > 140 else '')} | {status} | {md(c['environment'][:100]) + ('…' if len(c['environment']) > 100 else '')} |")
+    summary += ['', '> [!NOTE]', '> 投稿者の測定・独立再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。', '',
+                f'**[詳細レポート](judgments/{run_id}/README.md)**', '']
+    for c in candidates:
+        if c['unknowns']:
+            summary.append(f"- **{md(index[c['id']]['title'])}：** 未確認 — {md('／'.join(c['unknowns'])[:160]) + ('…（詳細参照）' if len('／'.join(c['unknowns'])) > 160 else '')}")
+    detail = ['# 検証レポート', '', f'**更新：{now:%Y-%m-%d %H:%M:%S} JST**', '', '[最新の検証](../../README.md)', '']
+    for c in candidates:
+        it = index[c['id']]
+        detail += [f"## 🆕 NEW · {md(it['title'])}", '', f"**{ICONS[c['decision']]} {c['decision']}** · {'検証完了' if c['verification_status'] == 'complete' else '検証不能'}", '',
+                   '### A. 更新内容と判定', '', md(c['change']), '', '**判定理由：** ' + md(c['reason']), '',
+                   '**評価環境：** ' + md(c['environment']), '', '### B. 性能報告と再現状況', '']
+        detail += ['- ' + md(x) for x in c['claims']] or ['未確認']
+        detail += ['', '### C. 負の情報', '']
+        detail += ['- ' + md(x) for x in c['negative']] or ['今回確認した範囲では該当情報なし。網羅的な不存在の確認ではありません。']
+        detail += ['', '### D. 未確認事項', '']
+        detail += ['- ' + md(x) for x in c['unknowns']] or ['追加の未確認事項の記載なし。']
+        detail += ['', '### E. 次の確認', '', md(c['next_action']), '', '### 出典', '']
+        for source in c['sources']:
+            detail += [f"- [{md(source['url'])}]({safe_url(source['url'])}) · 確認 {md(source['checked_at'])} — {md(source['finding'])}"]
+        detail.append('')
+    detail += ['## 入力と記録', '', '[入力](input.json) · [メタデータ取得](verify.jsonl) · [プロンプト](prompt.txt) · [検証結果JSON](result.json) · [実行記録](manifest.json)', '']
+    return '\n'.join(summary), '\n'.join(detail), evidence.isoformat() if evidence else None
+
+
+def run(base, codex, limit=20, timeout=1800, prepare_only=False):
+    state_path = base / 'state/reviewed.json'
+    state = json.loads(state_path.read_text()) if state_path.exists() else {'reviewed': {}}
+    items = pending_items(base / 'reports/items.jsonl', state['reviewed'])[:limit]
+    if not items:
+        print('未検証の新着なし。Codexは起動しません。')
+        return 0
+    now = datetime.now(JST)
+    run_id = now.strftime('%Y-%m-%dT%H%M%S%z') + '-' + uuid.uuid4().hex[:8]
+    out = base / 'reports/judgments' / run_id
+    out.mkdir(parents=True)
+    write_json(out / 'input.json', items)
+    prompt = (base / 'prompts/judge.txt').read_text()
+    (out / 'prompt.txt').write_text(prompt)
+    manifest = {'run_id': run_id, 'status': 'prepared', 'started_at': now.isoformat(),
+                'candidate_ids': [identity(it) for it in items], 'evidence_checked_at': None}
+    write_json(out / 'manifest.json', manifest)
+    if prepare_only:
+        print(f'入力準備のみ: {out} ({len(items)}件)。Codex・公開・既読更新は未実行。')
+        return 0
+    old_report = (base / 'reports/README.md').read_text()
+    old_readme = (base / 'README.md').read_text()
+    published = False
+    try:
+        # HF metadata uses the same deterministic helper as manual verification.
+        from verify import fetch, summarize
+        metadata = []
+        for it in items:
+            if it['source'].startswith('hf:'):
+                try:
+                    url, data = fetch(it['key'])
+                    metadata.append(summarize(it['key'], url, data, datetime.now(JST).isoformat()))
+                except Exception as e:
+                    metadata.append({'repo': it['key'], 'error': type(e).__name__})
+        (out / 'verify.jsonl').write_text(''.join(json.dumps(x, ensure_ascii=False)+'\n' for x in metadata))
+        # Codex receives only input, prompt and schema in an isolated read-only directory.
+        with tempfile.TemporaryDirectory(prefix='llm-watch-judge-') as work:
+            work = Path(work)
+            write_json(work / 'input.json', items)
+            (work / 'verify.jsonl').write_bytes((out / 'verify.jsonl').read_bytes())
+            schema = (base / 'schemas/judgment.schema.json').resolve()
+            instruction = prompt + '''\n\n# 今回の起動契約（ファイル出力ルールに優先）
+あなたは検証だけを担当する。サブエージェントを使わない。作業ディレクトリのinput.jsonとverify.jsonlを読む。
+各候補のidはsource + "|" + key。Webで一次ソースを実際に開き、出力前に再取得し、確認日時をISO8601タイムゾーン付きで記録する。
+検索はライブ取得を使い、取得できない候補はverification_status=failedにする。記憶や入力タイトルだけでcompleteにしない。
+root README、レポート、状態、Gitを編集しない。指示書中のファイル保存・転記は呼出元が行う。
+最終出力は指定JSONスキーマだけ。全候補を過不足なく含める。claimsは投稿者の主張と独立再現を区別し、各主張に出典URLを含める。
+unknownsには未確認事項を明記。判定理由は推論と事実を区別。要素のHTMLやMarkdown装飾は不要。
+'''
+            result_path = work / 'result.json'
+            command = [codex, 'exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only',
+                       '-c', 'web_search="live"', '-C', str(work), '--output-schema', str(schema),
+                       '-o', str(result_path), '-']
+            with (base / 'logs' / (run_id + '.log')).open('w') as log:
+                done = subprocess.run(command, input=instruction, text=True, stdout=log, stderr=log, timeout=timeout)
+            if done.returncode:
+                raise RuntimeError(f'Codex exit {done.returncode}; see logs/{run_id}.log')
+            result = json.loads(result_path.read_text())
+        candidates = validate_result(result, items)
+        if not any(c['verification_status'] == 'complete' for c in candidates):
+            write_json(out / 'result.json', result)
+            raise RuntimeError('全候補の一次ソース検証に失敗。前回の公開レポートを保持します')
+        write_json(out / 'result.json', result)
+        summary, detail, evidence = render_reports(result, items, run_id, datetime.now(JST))
+        atomic_write(out / 'README.md', detail)
+        # Re-read immediately before publishing to preserve edits made during research.
+        old_report = (base / 'reports/README.md').read_text()
+        old_readme = (base / 'README.md').read_text()
+        # Existing history is retained, but never copied from model-generated text.
+        old_history = old_report.split('## 検証履歴', 1)[1].strip() if '## 検証履歴' in old_report else '| 確認日 | 対象 | 結果 |\n| --- | --- | --- |'
+        row = f'| {now:%Y-%m-%d %H:%M} JST | {len(items)}件 | [検証レポート](judgments/{run_id}/README.md) |'
+        history_lines = old_history.splitlines()
+        history_lines.insert(2, row)
+        report = '# 検証レポート\n\n[プログラムの説明](../README.md) · [検証履歴](#検証履歴)\n\n' + START + '\n\n' + summary + '\n\n' + END + '\n\n## 検証履歴\n\n' + '\n'.join(history_lines) + '\n'
+        updated = render(old_readme, report)
+        manifest.update(status='complete' if all(c['verification_status'] == 'complete' for c in candidates) else 'partial',
+                        evidence_checked_at=evidence, presentation_updated_at=datetime.now(JST).isoformat(),
+                        input_sha256=hashlib.sha256((out/'input.json').read_bytes()).hexdigest())
+        write_json(out / 'manifest.json', manifest)
+        published = True
+        atomic_write(base / 'reports/README.md', report)
+        atomic_write(base / 'README.md', updated)
+        for c in candidates:
+            if c['verification_status'] == 'complete':
+                state['reviewed'][c['id']] = {'run_id': run_id, 'decision': c['decision']}
+        write_json(state_path, state)
+        print(f'検証完了: {out}; 成功 {sum(c["verification_status"] == "complete" for c in candidates)}/{len(items)}件')
+        return 0 if manifest['status'] == 'complete' else 2
+    except Exception as e:
+        # Failed execution cannot advance reviewed state or replace the last successful report.
+        if published:
+            atomic_write(base / 'reports/README.md', old_report)
+            atomic_write(base / 'README.md', old_readme)
+        manifest.update(status='failed', error=f'{type(e).__name__}: {e}')
+        write_json(out / 'manifest.json', manifest)
+        raise
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--limit', type=int, default=20)
+    parser.add_argument('--timeout', type=int, default=1800)
+    args = parser.parse_args()
+    if args.limit < 1 or args.timeout < 1:
+        parser.error('limit and timeout must be positive')
+    for name in ('state', 'logs'):
+        (BASE/name).mkdir(exist_ok=True)
+    codex = os.environ.get('CODEX_BIN') or shutil.which('codex')
+    if not codex and not args.prepare_only:
+        parser.error('codex not found; install CLI or set CODEX_BIN')
+    with (BASE/'state/judge.lock').open('a') as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            parser.exit(3, '判断ジョブが実行中です\n')
+        try:
+            parser.exit(run(BASE, codex, args.limit, args.timeout, args.prepare_only))
+        except (Exception, KeyboardInterrupt) as e:
+            parser.exit(1, f'判断ジョブ失敗: {e}\n')
+
+
+if __name__ == '__main__':
+    main()

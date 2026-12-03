@@ -1,0 +1,20 @@
+[
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b12937",
+    "title": "b12937: mtmd : emit the first Drama 3 streaming audio frame immediately (#33512)",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12937",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-02T11:50:28Z",
+    "fetched": "2026-12-03T02:11:25+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b12927",
+    "title": "b12927",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12927",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-02T14:11:25Z",
+    "fetched": "2026-12-03T02:11:25+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  }
+]

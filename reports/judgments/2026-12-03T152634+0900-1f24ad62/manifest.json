@@ -1,0 +1,12 @@
+{
+  "run_id": "2026-12-03T152634+0900-1f24ad62",
+  "status": "complete",
+  "started_at": "2026-12-03T15:26:34.383812+09:00",
+  "candidate_ids": [
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b12937",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b12927"
+  ],
+  "evidence_checked_at": "2026-12-03T15:27:12+09:00",
+  "presentation_updated_at": "2026-12-03T15:28:15.274653+09:00",
+  "input_sha256": "a19771ba11f3c5dbb082920ca63ba2288f708e6960ac0574ba9cba8f95dac932"
+}

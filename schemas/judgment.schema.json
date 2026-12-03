@@ -1,0 +1,29 @@
+{
+  "type": "object", "additionalProperties": false,
+  "required": ["summary", "candidates"],
+  "properties": {
+    "summary": {"type": "string"},
+    "candidates": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["id", "decision", "change", "reason", "environment", "claims", "negative", "unknowns", "next_action", "sources", "verification_status"],
+        "properties": {
+          "id": {"type": "string"},
+          "decision": {"type": "string", "enum": ["要検討", "要実測", "保留", "対象外"]},
+          "verification_status": {"type": "string", "enum": ["complete", "failed"]},
+          "change": {"type": "string"}, "reason": {"type": "string"},
+          "environment": {"type": "string"},
+          "claims": {"type": "array", "items": {"type": "string"}},
+          "negative": {"type": "array", "items": {"type": "string"}},
+          "unknowns": {"type": "array", "items": {"type": "string"}},
+          "next_action": {"type": "string"},
+          "sources": {"type": "array", "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["url", "checked_at", "finding"],
+            "properties": {"url": {"type": "string"}, "checked_at": {"type": "string"}, "finding": {"type": "string"}}
+          }}
+        }
+      }
+    }
+  }
+}

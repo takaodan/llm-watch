@@ -1,0 +1,35 @@
+{
+  "run_id": "2026-12-03-manual-01",
+  "checked_date_jst": "2026-12-03",
+  "mode": "manual",
+  "input_sha256": "3e1c9f0d684b0f1cb255b0ea9255dcee98ff10c117fe937c27748ff2dad89246",
+  "candidate_ids": [
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b12937",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b12927"
+  ],
+  "verify": {
+    "executed": false,
+    "reason": "対象2件ともランタイムリリースでHFモデル候補なし"
+  },
+  "baseline_model": null,
+  "wsl_memory": null,
+  "minimum_tokens_per_second": null,
+  "scope": "リリース説明と関連PRの確認。全コミット差分・独立再現の網羅調査・ローカル実測は未実施。",
+  "status": "manual_review_completed_with_unknowns",
+  "presentation_updated_at": "2026-12-03T12:19:33+09:00",
+  "evidence_checked_at": null,
+  "presentation_update_note": "第三者向けの文体とNEW表示に更新。根拠の再調査なし。",
+  "assessment_scope": "CPU・GPU・各種アクセラレータを含むモデルと推論ランタイム",
+  "correction": {
+    "date_jst": "2026-12-03",
+    "reason": "CPU限定という誤った判断条件を撤回",
+    "decisions": {
+      "b12937": "要検討",
+      "b12927": "要検討"
+    },
+    "evidence_refetched": false,
+    "original_result": "result.original.txt",
+    "original_prompt": "prompt.txt",
+    "corrected_prompt": "prompt.corrected.txt"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "github_repos": ["ggml-org/llama.cpp", "vllm-project/vllm", "ollama/ollama"],
+  "pr_keywords": ["support", "model", "quant"],
+  "hf_authors": ["Qwen", "google", "meta-llama", "microsoft", "mistralai",
+                 "HuggingFaceTB", "deepseek-ai", "ibm-granite", "LiquidAI", "allenai"],
+  "arxiv_query": "cat:cs.CL AND (all:\"small language model\" OR all:quantization)",
+  "sleep_between_sources_sec": 3
+}

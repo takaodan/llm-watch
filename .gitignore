@@ -1,0 +1,13 @@
+.env
+.env.*
+*.env
+.llm-watch.env
+__pycache__/
+*.py[cod]
+logs/
+state/
+.vscode/
+.codex/
+.agents/
+.aws/
+.readme-*
