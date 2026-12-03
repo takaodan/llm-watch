@@ -6,6 +6,7 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -111,6 +112,30 @@ def safe_url(url):
     return url.replace(' ', '%20').replace('(', '%28').replace(')', '%29').replace('<', '%3C').replace('>', '%3E')
 
 
+URL_IN_TEXT = re.compile(r'https?://[A-Za-z0-9._~:/?#@!$&*+,;=%+-]+')
+
+
+def prose(text):
+    """Render URLs separately so Japanese punctuation never becomes part of a link."""
+    text = str(text)
+    parts, offset = [], 0
+    for match in URL_IN_TEXT.finditer(text):
+        url = match.group().rstrip('.,;:!?')
+        end = match.start() + len(url)
+        parts += [md(text[offset:match.start()]), '[出典](' + safe_url(url) + ')']
+        offset = end
+    parts.append(md(text[offset:]))
+    return ''.join(parts)
+
+
+def brief(text, limit):
+    """Remove inline citations before shortening a table cell; keep full citations in detail."""
+    text = URL_IN_TEXT.sub('', str(text))
+    text = re.sub(r'[（(]\s*[、,]?\s*(?:取得日|確認日)?\s*\d{4}-\d{2}-\d{2}[^）)]*[）)]', '', text)
+    text = re.sub(r'[（(]\s*[）)]', '', text).strip()
+    return md(text[:limit]) + ('…' if len(text) > limit else '')
+
+
 def render_reports(result, items, run_id, now):
     index = {identity(it): it for it in items}
     candidates = result['candidates']
@@ -124,33 +149,33 @@ def render_reports(result, items, run_id, now):
                f'| {now:%Y-%m-%d %H:%M:%S} | {evidence.astimezone(JST).isoformat() if evidence else "未確認"} | {input_time} |', '',
                f'検証完了 {complete}件 ／ 検証不能 {len(candidates)-complete}件。検証不能の候補は次回再試行します。', '',
                '| 要検討 | 要実測 | 保留 | 対象外 |', '| :---: | :---: | :---: | :---: |',
-               '| ' + ' | '.join(f'{n}件' for n in counts) + ' |', '', md(result['summary']), '',
+               '| ' + ' | '.join(f'{n}件' for n in counts) + ' |', '', prose(result['summary']), '',
                '| 新着 | 更新内容 | 判定 | 評価環境 |', '| --- | --- | --- | --- |']
     for c in candidates:
         it = index[c['id']]
         status = ICONS[c['decision']] + ' ' + c['decision']
         if c['verification_status'] == 'failed':
             status += '（検証不能）'
-        summary.append(f"| 🆕 NEW [{md(it['title'])}]({safe_url(it['url'])}) | {md(c['change'][:140]) + ('…' if len(c['change']) > 140 else '')} | {status} | {md(c['environment'][:100]) + ('…' if len(c['environment']) > 100 else '')} |")
+        summary.append(f"| 🆕 NEW [{md(it['title'])}]({safe_url(it['url'])}) | {brief(c['change'], 140)} | {status} | {brief(c['environment'], 100)} |")
     summary += ['', '> [!NOTE]', '> 投稿者の測定・独立再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。', '',
                 f'**[詳細レポート](judgments/{run_id}/README.md)**', '']
     for c in candidates:
         if c['unknowns']:
-            summary.append(f"- **{md(index[c['id']]['title'])}：** 未確認 — {md('／'.join(c['unknowns'])[:160]) + ('…（詳細参照）' if len('／'.join(c['unknowns'])) > 160 else '')}")
+            summary.append(f"- **{md(index[c['id']]['title'])}：** 未確認 — {brief('／'.join(c['unknowns']), 160)}")
     detail = ['# 検証レポート', '', f'**更新：{now:%Y-%m-%d %H:%M:%S} JST**', '', '[最新の検証](../../README.md)', '']
     for c in candidates:
         it = index[c['id']]
         detail += [f"## 🆕 NEW · {md(it['title'])}", '', f"**{ICONS[c['decision']]} {c['decision']}** · {'検証完了' if c['verification_status'] == 'complete' else '検証不能'}", '',
-                   '### A. 更新内容と判定', '', md(c['change']), '', '**判定理由：** ' + md(c['reason']), '',
-                   '**評価環境：** ' + md(c['environment']), '', '### B. 性能報告と再現状況', '']
-        detail += ['- ' + md(x) for x in c['claims']] or ['未確認']
+                   '### A. 更新内容と判定', '', prose(c['change']), '', '**判定理由：** ' + prose(c['reason']), '',
+                   '**評価環境：** ' + prose(c['environment']), '', '### B. 性能報告と再現状況', '']
+        detail += ['- ' + prose(x) for x in c['claims']] or ['未確認']
         detail += ['', '### C. 負の情報', '']
-        detail += ['- ' + md(x) for x in c['negative']] or ['今回確認した範囲では該当情報なし。網羅的な不存在の確認ではありません。']
+        detail += ['- ' + prose(x) for x in c['negative']] or ['今回確認した範囲では該当情報なし。網羅的な不存在の確認ではありません。']
         detail += ['', '### D. 未確認事項', '']
-        detail += ['- ' + md(x) for x in c['unknowns']] or ['追加の未確認事項の記載なし。']
-        detail += ['', '### E. 次の確認', '', md(c['next_action']), '', '### 出典', '']
+        detail += ['- ' + prose(x) for x in c['unknowns']] or ['追加の未確認事項の記載なし。']
+        detail += ['', '### E. 次の確認', '', prose(c['next_action']), '', '### 出典', '']
         for source in c['sources']:
-            detail += [f"- [{md(source['url'])}]({safe_url(source['url'])}) · 確認 {md(source['checked_at'])} — {md(source['finding'])}"]
+            detail += [f"- [{md(source['url'])}]({safe_url(source['url'])}) · 確認 {md(source['checked_at'])} — {prose(source['finding'])}"]
         detail.append('')
     detail += ['## 入力と記録', '', '[入力](input.json) · [メタデータ取得](verify.jsonl) · [プロンプト](prompt.txt) · [検証結果JSON](result.json) · [実行記録](manifest.json)', '']
     return '\n'.join(summary), '\n'.join(detail), evidence.isoformat() if evidence else None

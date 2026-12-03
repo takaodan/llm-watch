@@ -22,6 +22,22 @@ def result(status='complete'):
 
 
 class Judge(unittest.TestCase):
+    def test_japanese_punctuation_is_not_part_of_link(self):
+        text = '[事実] 更新（https://github.com/o/r/pull/123、取得日2026-12-03）。'
+        rendered = judge.prose(text)
+        self.assertIn('[出典](https://github.com/o/r/pull/123)', rendered)
+        self.assertNotIn('/123、', rendered)
+        self.assertIn('取得日2026-12-03', rendered)
+        cell = judge.brief(text, 30)
+        self.assertNotIn('https://', cell)
+        self.assertNotIn('取得日', cell)
+
+    def test_adjacent_japanese_text_does_not_join_urls(self):
+        text = 'https://huggingface.co/Amazon-FMR/ErgoとGGUF参照先https://huggingface.co/ggml-org/Ergo-GGUFを提示'
+        rendered = judge.prose(text)
+        self.assertIn('[出典](https://huggingface.co/Amazon-FMR/Ergo)とGGUF参照先', rendered)
+        self.assertIn('[出典](https://huggingface.co/ggml-org/Ergo-GGUF)を提示', rendered)
+
     def setup_base(self, base):
         for directory in ('state', 'logs', 'prompts', 'schemas', 'reports'):
             (base/directory).mkdir()

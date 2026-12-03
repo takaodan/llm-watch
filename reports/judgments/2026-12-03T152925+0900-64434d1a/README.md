@@ -6,23 +6,23 @@
 
 ## 🆕 NEW · b12949: jinja: use bitmask for input marking (#33553)
 
-**🟢 要検討** · complete
+**🟢 要検討** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] b12949はJinjaの入力マーキングをbitmask化する変更を収録する（https://github.com/ggml-org/llama.cpp/releases/tag/b12949、取得日2026-12-03）。
+\[事実\] b12949はJinjaの入力マーキングをbitmask化する変更を収録する（[出典](https://github.com/ggml-org/llama.cpp/releases/tag/b12949)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] テキストとメディアの入力区別を拡張する基盤として検討価値があるが、サーバー側の完成機能として扱わない（根拠：https://github.com/ggml-org/llama.cpp/pull/33553、取得日2026-12-03）。
+**判定理由：** \[推論\] テキストとメディアの入力区別を拡張する基盤として検討価値があるが、サーバー側の完成機能として扱わない（根拠：[出典](https://github.com/ggml-org/llama.cpp/pull/33553)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 対象はJinja入力処理で、特定ハードウェアの性能報告ではない（https://github.com/ggml-org/llama.cpp/pull/33553、取得日2026-12-03）。
+**評価環境：** \[事実\] 対象はJinja入力処理で、特定ハードウェアの性能報告ではない（[出典](https://github.com/ggml-org/llama.cpp/pull/33553)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] PR #33553はマージ済みで、入力がplain textかmediaかをマーキングする変更と説明される（https://github.com/ggml-org/llama.cpp/pull/33553、取得日2026-12-03）。
+- \[事実\] PR #33553はマージ済みで、入力がplain textかmediaかをマーキングする変更と説明される（[出典](https://github.com/ggml-org/llama.cpp/pull/33553)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] メディアマーカーを含むchat completion requestのエラー回避には、サーバーへの接続を行う後続PRが説明されている（https://github.com/ggml-org/llama.cpp/pull/33553、取得日2026-12-03）。
+- \[事実\] メディアマーカーを含むchat completion requestのエラー回避には、サーバーへの接続を行う後続PRが説明されている（[出典](https://github.com/ggml-org/llama.cpp/pull/33553)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -40,19 +40,19 @@
 
 ## 🆕 NEW · b12940
 
-**🟢 要検討** · complete
+**🟢 要検討** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] b12940はMetal・Vulkanの演算変更を含むcommit 89a6a47を指す（https://github.com/ggml-org/llama.cpp/releases/tag/b12940、取得日2026-12-03）。
+\[事実\] b12940はMetal・Vulkanの演算変更を含むcommit 89a6a47を指す（[出典](https://github.com/ggml-org/llama.cpp/releases/tag/b12940)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] GPUバックエンドの数値計算修正として検討価値があるが、速度改善とは断定できない（根拠：https://github.com/ggml-org/llama.cpp/commit/89a6a47、取得日2026-12-03）。
+**判定理由：** \[推論\] GPUバックエンドの数値計算修正として検討価値があるが、速度改善とは断定できない（根拠：[出典](https://github.com/ggml-org/llama.cpp/commit/89a6a47)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 対象はMetalのELU・EXPM1・XIELUとVulkanのELUである（https://github.com/ggml-org/llama.cpp/commit/89a6a47、取得日2026-12-03）。
+**評価環境：** \[事実\] 対象はMetalのELU・EXPM1・XIELUとVulkanのELUである（[出典](https://github.com/ggml-org/llama.cpp/commit/89a6a47)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] commitはMetalのELUへのTaylor series適用とVulkan ELUの修正を説明し、PR #33226に対応する（https://github.com/ggml-org/llama.cpp/commit/89a6a47、取得日2026-12-03）。
+- \[事実\] commitはMetalのELUへのTaylor series適用とVulkan ELUの修正を説明し、PR #33226に対応する（[出典](https://github.com/ggml-org/llama.cpp/commit/89a6a47)、取得日2026-12-03）。
 
 ### C. 負の情報
 
@@ -75,23 +75,23 @@
 
 ## 🆕 NEW · b12939
 
-**🟢 要検討** · complete
+**🟢 要検討** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] b12939のリリース本文はmistral-large4のRoPEテストがランダムに失敗する問題の修正を示す（https://github.com/ggml-org/llama.cpp/releases/tag/b12939、取得日2026-12-03）。
+\[事実\] b12939のリリース本文はmistral-large4のRoPEテストがランダムに失敗する問題の修正を示す（[出典](https://github.com/ggml-org/llama.cpp/releases/tag/b12939)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] テストの安定性改善として確認する価値があり、推論性能の改善には読み替えない（根拠：https://github.com/ggml-org/llama.cpp/releases/tag/b12939、取得日2026-12-03）。
+**判定理由：** \[推論\] テストの安定性改善として確認する価値があり、推論性能の改善には読み替えない（根拠：[出典](https://github.com/ggml-org/llama.cpp/releases/tag/b12939)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 対象はmistral-large4のRoPEテストである（https://github.com/ggml-org/llama.cpp/releases/tag/b12939、取得日2026-12-03）。
+**評価環境：** \[事実\] 対象はmistral-large4のRoPEテストである（[出典](https://github.com/ggml-org/llama.cpp/releases/tag/b12939)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] b12939はcommit 0df4073を指し、変更をPR #33519として記載する（https://github.com/ggml-org/llama.cpp/releases/tag/b12939、取得日2026-12-03）。
+- \[事実\] b12939はcommit 0df4073を指し、変更をPR #33519として記載する（[出典](https://github.com/ggml-org/llama.cpp/releases/tag/b12939)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 修正対象としてテストのランダム失敗が報告されるが、実運用の推論不具合を意味するかは未確認（https://github.com/ggml-org/llama.cpp/releases/tag/b12939、取得日2026-12-03）。
+- \[事実\] 修正対象としてテストのランダム失敗が報告されるが、実運用の推論不具合を意味するかは未確認（[出典](https://github.com/ggml-org/llama.cpp/releases/tag/b12939)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -108,20 +108,20 @@
 
 ## 🆕 NEW · b12938
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] b12938はAmazon-FMR/Ergo対応を収録する（https://github.com/ggml-org/llama.cpp/releases/tag/b12938、取得日2026-12-03）。
+\[事実\] b12938はAmazon-FMR/Ergo対応を収録する（[出典](https://github.com/ggml-org/llama.cpp/releases/tag/b12938)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] マージ済みのモデル対応と投稿者の実行報告があり、動作・品質・メモリの追加測定に価値がある（根拠：https://github.com/ggml-org/llama.cpp/pull/33485、取得日2026-12-03）。
+**判定理由：** \[推論\] マージ済みのモデル対応と投稿者の実行報告があり、動作・品質・メモリの追加測定に価値がある（根拠：[出典](https://github.com/ggml-org/llama.cpp/pull/33485)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 投稿者の条件はrtx-pro-6000x8、全層GPU配置、カード間layer split、未調整である（https://github.com/ggml-org/llama.cpp/pull/33485、取得日2026-12-03）。
+**評価環境：** \[事実\] 投稿者の条件はrtx-pro-6000x8、全層GPU配置、カード間layer split、未調整である（[出典](https://github.com/ggml-org/llama.cpp/pull/33485)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] PR #33485はマージ済みで、投稿者はwikitext-2 test、ctx 2048、40 chunksでperplexityを「2.03 ± 0.014」と報告する（https://github.com/ggml-org/llama.cpp/pull/33485、取得日2026-12-03）。
-- \[事実\] 投稿者はモデルを「1.1T」と記載し、重み参照先https://huggingface.co/Amazon-FMR/ErgoとGGUF参照先https://huggingface.co/ggml-org/Ergo-GGUFを提示するが、両HFリポジトリの原文・ファイルは未確認（https://github.com/ggml-org/llama.cpp/pull/33485、取得日2026-12-03）。
+- \[事実\] PR #33485はマージ済みで、投稿者はwikitext-2 test、ctx 2048、40 chunksでperplexityを「2.03 ± 0.014」と報告する（[出典](https://github.com/ggml-org/llama.cpp/pull/33485)、取得日2026-12-03）。
+- \[事実\] 投稿者はモデルを「1.1T」と記載し、重み参照先[出典](https://huggingface.co/Amazon-FMR/Ergo)とGGUF参照先[出典](https://huggingface.co/ggml-org/Ergo-GGUF)を提示するが、両HFリポジトリの原文・ファイルは未確認（[出典](https://github.com/ggml-org/llama.cpp/pull/33485)、取得日2026-12-03）。
 
 ### C. 負の情報
 
@@ -143,23 +143,23 @@
 
 ## 🆕 NEW · TreeFlash Support
 
-**🟢 要検討** · complete
+**🟢 要検討** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] TreeFlashによる木構造の投機デコードと検証を追加するDraft PRである（https://github.com/ggml-org/llama.cpp/pull/33583、取得日2026-12-03）。
+\[事実\] TreeFlashによる木構造の投機デコードと検証を追加するDraft PRである（[出典](https://github.com/ggml-org/llama.cpp/pull/33583)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] デコード高速化につながる新機能として追跡価値があるが、完成・リリース済みの機能としては扱えない（根拠：https://github.com/ggml-org/llama.cpp/pull/33583、取得日2026-12-03）。
+**判定理由：** \[推論\] デコード高速化につながる新機能として追跡価値があるが、完成・リリース済みの機能としては扱えない（根拠：[出典](https://github.com/ggml-org/llama.cpp/pull/33583)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 投稿者の記載範囲はCPU・CUDA実装、互換Nemotron-H hybrid target、単一server slotである（https://github.com/ggml-org/llama.cpp/pull/33583、取得日2026-12-03）。
+**評価環境：** \[事実\] 投稿者の記載範囲はCPU・CUDA実装、互換Nemotron-H hybrid target、単一server slotである（[出典](https://github.com/ggml-org/llama.cpp/pull/33583)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者はNemotron 3.6 Bolt向けに、同一draft backboneと専用scoring headで代替継続を提案し、target pass当たりの受理増加を目指すと説明する（https://github.com/ggml-org/llama.cpp/pull/33583、取得日2026-12-03）。
+- \[事実\] 投稿者はNemotron 3.6 Bolt向けに、同一draft backboneと専用scoring headで代替継続を提案し、target pass当たりの受理増加を目指すと説明する（[出典](https://github.com/ggml-org/llama.cpp/pull/33583)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] Draftかつ未マージで、現時点の対象範囲に単一slotの制限が記載される（https://github.com/ggml-org/llama.cpp/pull/33583、取得日2026-12-03）。
+- \[事実\] Draftかつ未マージで、現時点の対象範囲に単一slotの制限が記載される（[出典](https://github.com/ggml-org/llama.cpp/pull/33583)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -176,23 +176,23 @@
 
 ## 🆕 NEW · openvino: CI fixes, add Q2_0 support, improve NPU support
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] OpenVINOのELUテスト修正、Q2_0重み対応、GPUモデル対応、NPU対応改善を提案する未マージPRである（https://github.com/ggml-org/llama.cpp/pull/33579、取得日2026-12-03）。
+\[事実\] OpenVINOのELUテスト修正、Q2_0重み対応、GPUモデル対応、NPU対応改善を提案する未マージPRである（[出典](https://github.com/ggml-org/llama.cpp/pull/33579)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] 対応量子化とアクセラレータ動作の拡大、長文品質の修正を含み、具体的な動作確認が必要である（根拠：https://github.com/ggml-org/llama.cpp/pull/33579、取得日2026-12-03）。
+**判定理由：** \[推論\] 対応量子化とアクセラレータ動作の拡大、長文品質の修正を含み、具体的な動作確認が必要である（根拠：[出典](https://github.com/ggml-org/llama.cpp/pull/33579)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 対象はOpenVINO GPU・NPUで、NPU static graphではRoPE cos/sinをhost上のf32で計算する（https://github.com/ggml-org/llama.cpp/pull/33579、取得日2026-12-03）。
+**評価環境：** \[事実\] 対象はOpenVINO GPU・NPUで、NPU static graphではRoPE cos/sinをhost上のf32で計算する（[出典](https://github.com/ggml-org/llama.cpp/pull/33579)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者はQ2_0をternary weights対応と説明し、large embedding tablesのhost gatherを既定化、host側RoPE計算でNPUのlong-context accuracyを修正すると主張する（https://github.com/ggml-org/llama.cpp/pull/33579、取得日2026-12-03）。
+- \[事実\] 投稿者はQ2_0をternary weights対応と説明し、large embedding tablesのhost gatherを既定化、host側RoPE計算でNPUのlong-context accuracyを修正すると主張する（[出典](https://github.com/ggml-org/llama.cpp/pull/33579)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 修正対象としてELU op testとNPU長文精度の問題が記載される（https://github.com/ggml-org/llama.cpp/pull/33579、取得日2026-12-03）。
+- \[事実\] 修正対象としてELU op testとNPU長文精度の問題が記載される（[出典](https://github.com/ggml-org/llama.cpp/pull/33579)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -209,23 +209,23 @@
 
 ## 🆕 NEW · \[MM\] Support encoder CUDA graph for DiffusionGemma
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] DiffusionGemmaのvision encoderへCUDA graphを追加するDraft PRである（https://github.com/vllm-project/vllm/pull/71484、取得日2026-12-03）。
+\[事実\] DiffusionGemmaのvision encoderへCUDA graphを追加するDraft PRである（[出典](https://github.com/vllm-project/vllm/pull/71484)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] 投稿者の画像処理時間短縮報告があり、画像条件を固定した追試に価値がある（根拠：https://github.com/vllm-project/vllm/pull/71484、取得日2026-12-03）。
+**判定理由：** \[推論\] 投稿者の画像処理時間短縮報告があり、画像条件を固定した追試に価値がある（根拠：[出典](https://github.com/vllm-project/vllm/pull/71484)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 投稿者の条件は「87d2ad0e7e with this change, 1x H200」である（https://github.com/vllm-project/vllm/pull/71484、取得日2026-12-03）。
+**評価環境：** \[事実\] 投稿者の条件は「87d2ad0e7e with this change, 1x H200」である（[出典](https://github.com/vllm-project/vllm/pull/71484)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者は画像についてgraph出力がeagerとbit-identicalで、画像当たり「about 32 ms vs 37 ms」と報告する（https://github.com/vllm-project/vllm/pull/71484、取得日2026-12-03）。
+- \[事実\] 投稿者は画像についてgraph出力がeagerとbit-identicalで、画像当たり「about 32 ms vs 37 ms」と報告する（[出典](https://github.com/vllm-project/vllm/pull/71484)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 動画対応はPR #69016に依存し、そのマージまでDraftと説明される（https://github.com/vllm-project/vllm/pull/71484、取得日2026-12-03）。
+- \[事実\] 動画対応はPR #69016に依存し、そのマージまでDraftと説明される（[出典](https://github.com/vllm-project/vllm/pull/71484)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -242,20 +242,20 @@
 
 ## 🆕 NEW · \[Model\] Add native StartLux decisions with images, video, and wide choices
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] StartLuxの画像・動画・多数選択肢を含むnative decisions対応を追加する未マージPRである（https://github.com/vllm-project/vllm/pull/71479、取得日2026-12-03）。
+\[事実\] StartLuxの画像・動画・多数選択肢を含むnative decisions対応を追加する未マージPRである（[出典](https://github.com/vllm-project/vllm/pull/71479)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] マルチモーダルな意思決定APIの新機能として検討価値があり、参照実装との出力一致を実測すべきである（根拠：https://github.com/vllm-project/vllm/pull/71479、取得日2026-12-03）。
+**判定理由：** \[推論\] マルチモーダルな意思決定APIの新機能として検討価値があり、参照実装との出力一致を実測すべきである（根拠：[出典](https://github.com/vllm-project/vllm/pull/71479)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 投稿者はNVIDIA B300、StartLux-Decision-v1.1-0.8B-Instant、checkpoint「6496ae64」で検証したと報告する（https://github.com/vllm-project/vllm/pull/71479、取得日2026-12-03）。
+**評価環境：** \[事実\] 投稿者はNVIDIA B300、StartLux-Decision-v1.1-0.8B-Instant、checkpoint「6496ae64」で検証したと報告する（[出典](https://github.com/vllm-project/vllm/pull/71479)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者は/v1/decisionsと/v1/systemoneで、100 text choices、27 image choices、27 video choicesを確認し、text/imageの独立したgroup/final readとの最大確率差を「5.64e-11」と報告する（https://github.com/vllm-project/vllm/pull/71479、取得日2026-12-03）。
-- \[事実\] この比較は投稿者自身の参照手順との比較であり、第三者による独立再現ではない（https://github.com/vllm-project/vllm/pull/71479、取得日2026-12-03）。
+- \[事実\] 投稿者は/v1/decisionsと/v1/systemoneで、100 text choices、27 image choices、27 video choicesを確認し、text/imageの独立したgroup/final readとの最大確率差を「5.64e-11」と報告する（[出典](https://github.com/vllm-project/vllm/pull/71479)、取得日2026-12-03）。
+- \[事実\] この比較は投稿者自身の参照手順との比較であり、第三者による独立再現ではない（[出典](https://github.com/vllm-project/vllm/pull/71479)、取得日2026-12-03）。
 
 ### C. 負の情報
 
@@ -276,24 +276,24 @@
 
 ## 🆕 NEW · \[MoE\] Fuse tanh-GELU/SiLU activation with per-token FP8 quantize in the FP8 experts (1.03x)
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] FP8 expertsで活性化とper-token FP8量子化を融合する未マージPRである（https://github.com/vllm-project/vllm/pull/71472、取得日2026-12-03）。
+\[事実\] FP8 expertsで活性化とper-token FP8量子化を融合する未マージPRである（[出典](https://github.com/vllm-project/vllm/pull/71472)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] 条件付きの速度改善報告があり、同一GPU・attention backendで速度と品質を追試する価値がある（根拠：https://github.com/vllm-project/vllm/pull/71472、取得日2026-12-03）。
+**判定理由：** \[推論\] 条件付きの速度改善報告があり、同一GPU・attention backendで速度と品質を追試する価値がある（根拠：[出典](https://github.com/vllm-project/vllm/pull/71472)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 投稿者はDiffusionGemma-26B-A4B-it-FP8-dynamic、one H200、TP=1、512 SPEED-Bench 2k low-entropy prompts、thinking on、max_tokens 2000、canvas 256、24 denoising stepsでmainと比較した（https://github.com/vllm-project/vllm/pull/71472、取得日2026-12-03）。
+**評価環境：** \[事実\] 投稿者はDiffusionGemma-26B-A4B-it-FP8-dynamic、one H200、TP=1、512 SPEED-Bench 2k low-entropy prompts、thinking on、max_tokens 2000、canvas 256、24 denoising stepsでmainと比較した（[出典](https://github.com/vllm-project/vllm/pull/71472)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者のdenoising steps/sの改善主張はFLASH_ATTN（FA4）で「1.01–1.02x」、TRITON_ATTNで「1.02–1.03x」であり、tok/sではない（https://github.com/vllm-project/vllm/pull/71472、取得日2026-12-03）。
-- \[事実\] 投稿者のGPQA Diamond avg@16はmain「69.26 ± 0.65」、PR「68.31 ± 0.50」で、paired differenceの95% CIは「\[−2.39, +0.50\]」と記載される（https://github.com/vllm-project/vllm/pull/71472、取得日2026-12-03）。
+- \[事実\] 投稿者のdenoising steps/sの改善主張はFLASH_ATTN（FA4）で「1.01–1.02x」、TRITON_ATTNで「1.02–1.03x」であり、tok/sではない（[出典](https://github.com/vllm-project/vllm/pull/71472)、取得日2026-12-03）。
+- \[事実\] 投稿者のGPQA Diamond avg@16はmain「69.26 ± 0.65」、PR「68.31 ± 0.50」で、paired differenceの95% CIは「\[−2.39, +0.50\]」と記載される（[出典](https://github.com/vllm-project/vllm/pull/71472)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] SM89は二段階丸めを理由に別カーネル経路を維持し、融合にはactivation等の条件がある（https://github.com/vllm-project/vllm/pull/71472、取得日2026-12-03）。
+- \[事実\] SM89は二段階丸めを理由に別カーネル経路を維持し、融合にはactivation等の条件がある（[出典](https://github.com/vllm-project/vllm/pull/71472)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -310,23 +310,23 @@
 
 ## 🆕 NEW · \[RL\]\[Model Loader\] Direct reload of online quantization by default
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] 対応するonline quantization構成をautoモードでdirect reloadへ振り分ける未マージPRである（https://github.com/vllm-project/vllm/pull/71471、取得日2026-12-03）。
+\[事実\] 対応するonline quantization構成をautoモードでdirect reloadへ振り分ける未マージPRである（[出典](https://github.com/vllm-project/vllm/pull/71471)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] RL用途の重み更新経路を変更するため、更新後の正しさと構成別の動作を確認する価値がある（根拠：https://github.com/vllm-project/vllm/pull/71471、取得日2026-12-03）。
+**判定理由：** \[推論\] RL用途の重み更新経路を変更するため、更新後の正しさと構成別の動作を確認する価値がある（根拠：[出典](https://github.com/vllm-project/vllm/pull/71471)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 対象はVLLM_RELOAD_MODE=autoと--weight-transfer-configを使う対応online quantization構成で、EPLB等の除外条件がある（https://github.com/vllm-project/vllm/pull/71471、取得日2026-12-03）。
+**評価環境：** \[事実\] 対象はVLLM_RELOAD_MODE=autoと--weight-transfer-configを使う対応online quantization構成で、EPLB等の除外条件がある（[出典](https://github.com/vllm-project/vllm/pull/71471)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者は構成からモデル単位でquantize-on-loadの可否を決め、非対応構成は従来経路を保つと説明する（https://github.com/vllm-project/vllm/pull/71471、取得日2026-12-03）。
+- \[事実\] 投稿者は構成からモデル単位でquantize-on-loadの可否を決め、非対応構成は従来経路を保つと説明する（[出典](https://github.com/vllm-project/vllm/pull/71471)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 投稿者はcheckpoint-methodとonline-methodが混在するモデルで、layerwise reloadがmeta tensor上の処理により最初の更新でクラッシュする問題を説明する（https://github.com/vllm-project/vllm/pull/71471、取得日2026-12-03）。
+- \[事実\] 投稿者はcheckpoint-methodとonline-methodが混在するモデルで、layerwise reloadがmeta tensor上の処理により最初の更新でクラッシュする問題を説明する（[出典](https://github.com/vllm-project/vllm/pull/71471)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -343,23 +343,23 @@
 
 ## 🆕 NEW · \[Bugfix\]\[Model\] GLM-5-Next: implement compute_logits_local for batch-sharded sampling
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] GLM-5-Nextの両entry pointにcompute_logits_localを追加する未マージPRである（https://github.com/vllm-project/vllm/pull/71468、取得日2026-12-03）。
+\[事実\] GLM-5-Nextの両entry pointにcompute_logits_localを追加する未マージPRである（[出典](https://github.com/vllm-project/vllm/pull/71468)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] batch-sharded samplingを有効にする修正として動作確認が必要であり、修正自体の高速化とは断定しない（根拠：https://github.com/vllm-project/vllm/pull/71468、取得日2026-12-03）。
+**判定理由：** \[推論\] batch-sharded samplingを有効にする修正として動作確認が必要であり、修正自体の高速化とは断定しない（根拠：[出典](https://github.com/vllm-project/vllm/pull/71468)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 対象はGLM-5-NextのGPU sampling経路と--enable-batch-sharded-samplingである（https://github.com/vllm-project/vllm/pull/71468、取得日2026-12-03）。
+**評価環境：** \[事実\] 対象はGLM-5-NextのGPU sampling経路と--enable-batch-sharded-samplingである（[出典](https://github.com/vllm-project/vllm/pull/71468)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者はrank-local logitsを返すメソッドを追加し、テキストモデルとmultimodal wrapperの機能ゲートを通すと説明する（https://github.com/vllm-project/vllm/pull/71468、取得日2026-12-03）。
+- \[事実\] 投稿者はrank-local logitsを返すメソッドを追加し、テキストモデルとmultimodal wrapperの機能ゲートを通すと説明する（[出典](https://github.com/vllm-project/vllm/pull/71468)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 投稿者によれば、既存実装ではフラグを受理しても必要なメソッドがなく、samplingがreplicatedのままになる（https://github.com/vllm-project/vllm/pull/71468、取得日2026-12-03）。
+- \[事実\] 投稿者によれば、既存実装ではフラグを受理しても必要なメソッドがなく、samplingがreplicatedのままになる（[出典](https://github.com/vllm-project/vllm/pull/71468)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -376,23 +376,23 @@
 
 ## 🆕 NEW · \[Bugfix\]\[Kernel\] Prevent int32 overflow in per_token_group_quant_8bit_kernel
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] per-token group量子化カーネルのindex計算を拡幅し、整数overflowを防ぐ未マージPRである（https://github.com/vllm-project/vllm/pull/71463、取得日2026-12-03）。
+\[事実\] per-token group量子化カーネルのindex計算を拡幅し、整数overflowを防ぐ未マージPRである（[出典](https://github.com/vllm-project/vllm/pull/71463)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] 大きな量子化入力の正しさと安定性に関わるため、境界条件の再現確認に価値がある（根拠：https://github.com/vllm-project/vllm/pull/71463、取得日2026-12-03）。
+**判定理由：** \[推論\] 大きな量子化入力の正しさと安定性に関わるため、境界条件の再現確認に価値がある（根拠：[出典](https://github.com/vllm-project/vllm/pull/71463)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 対象はcsrc/quantization/w8a8/fp8/per_token_group_quant.cuのCUDA実装である（https://github.com/vllm-project/vllm/pull/71463、取得日2026-12-03）。
+**評価環境：** \[事実\] 対象はcsrc/quantization/w8a8/fp8/per_token_group_quant.cuのCUDA実装である（[出典](https://github.com/vllm-project/vllm/pull/71463)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者は乗算前のint64_t化と関連indexの拡幅を提案する（https://github.com/vllm-project/vllm/pull/71463、取得日2026-12-03）。
+- \[事実\] 投稿者は乗算前のint64_t化と関連indexの拡幅を提案する（[出典](https://github.com/vllm-project/vllm/pull/71463)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 投稿者はcolumn-major scale bufferの大きなindex計算がoverflowし、負のoffsetとillegal memory accessを生じ得ると報告する（https://github.com/vllm-project/vllm/pull/71463、取得日2026-12-03）。
+- \[事実\] 投稿者はcolumn-major scale bufferの大きなindex計算がoverflowし、負のoffsetとillegal memory accessを生じ得ると報告する（[出典](https://github.com/vllm-project/vllm/pull/71463)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -409,23 +409,23 @@
 
 ## 🆕 NEW · app/ui: do not send model search queries upstream when cloud is disabled
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] cloud無効時のModelPickerによるupstream問い合わせを抑制する未マージPRである（https://github.com/ollama/ollama/pull/20115、取得日2026-12-03）。
+\[事実\] cloud無効時のModelPickerによるupstream問い合わせを抑制する未マージPRである（[出典](https://github.com/ollama/ollama/pull/20115)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] ローカル推論UIの外部通信制御として重要で、通信を観測する動作確認が必要である（根拠：https://github.com/ollama/ollama/pull/20115、取得日2026-12-03）。
+**判定理由：** \[推論\] ローカル推論UIの外部通信制御として重要で、通信を観測する動作確認が必要である（根拠：[出典](https://github.com/ollama/ollama/pull/20115)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 対象はdesktop ModelPicker、OLLAMA_NO_CLOUD=1、およびcloud状態の読込前であり、推論バックエンド固有の変更ではない（https://github.com/ollama/ollama/pull/20115、取得日2026-12-03）。
+**評価環境：** \[事実\] 対象はdesktop ModelPicker、OLLAMA_NO_CLOUD=1、およびcloud状態の読込前であり、推論バックエンド固有の変更ではない（[出典](https://github.com/ollama/ollama/pull/20115)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者はcloud状態が判明するまで両問い合わせ経路をfail closedにし、無効時のregistry suggestionとstaleness badgeを抑止すると説明する（https://github.com/ollama/ollama/pull/20115、取得日2026-12-03）。
+- \[事実\] 投稿者はcloud状態が判明するまで両問い合わせ経路をfail closedにし、無効時のregistry suggestionとstaleness badgeを抑止すると説明する（[出典](https://github.com/ollama/ollama/pull/20115)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 投稿者はcloud無効時にもraw search textと選択したlocal model nameが/api/v1/model/upstreamへ送られていたと報告する（https://github.com/ollama/ollama/pull/20115、取得日2026-12-03）。
+- \[事実\] 投稿者はcloud無効時にもraw search textと選択したlocal model nameが/api/v1/model/upstreamへ送られていたと報告する（[出典](https://github.com/ollama/ollama/pull/20115)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -442,23 +442,23 @@
 
 ## 🆕 NEW · server: keep models with unreadable configs in the list
 
-**🔵 要実測** · complete
+**🔵 要実測** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] configが読めないローカルモデルも一覧に残す未マージPRである（https://github.com/ollama/ollama/pull/20113、取得日2026-12-03）。
+\[事実\] configが読めないローカルモデルも一覧に残す未マージPRである（[出典](https://github.com/ollama/ollama/pull/20113)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] 壊れたモデルの発見・削除を可能にする運用上の修正として、異常config条件での確認に価値がある（根拠：https://github.com/ollama/ollama/pull/20113、取得日2026-12-03）。
+**判定理由：** \[推論\] 壊れたモデルの発見・削除を可能にする運用上の修正として、異常config条件での確認に価値がある（根拠：[出典](https://github.com/ollama/ollama/pull/20113)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 対象はmanifestが読める一方、config blobが欠落・不正な状態でのserverとollama listである（https://github.com/ollama/ollama/pull/20113、取得日2026-12-03）。
+**評価環境：** \[事実\] 対象はmanifestが読める一方、config blobが欠落・不正な状態でのserverとollama listである（[出典](https://github.com/ollama/ollama/pull/20113)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 投稿者はmanifest由来のname・digest・declared size・modification timeを保持し、取得できないconfig情報を空欄にすると説明する（https://github.com/ollama/ollama/pull/20113、取得日2026-12-03）。
+- \[事実\] 投稿者はmanifest由来のname・digest・declared size・modification timeを保持し、取得できないconfig情報を空欄にすると説明する（[出典](https://github.com/ollama/ollama/pull/20113)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 投稿者は正常モデルの一覧とHTTP 200が返る一方、破損tagが隠れてollama rmの対象を発見できない問題を報告する（https://github.com/ollama/ollama/pull/20113、取得日2026-12-03）。
+- \[事実\] 投稿者は正常モデルの一覧とHTTP 200が返る一方、破損tagが隠れてollama rmの対象を発見できない問題を報告する（[出典](https://github.com/ollama/ollama/pull/20113)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -475,24 +475,24 @@
 
 ## 🆕 NEW · Multi-Task Post-Training of Small Language Models for Industrial Job-Person Matching: From SFT Cold-Start to Reinforcement Learning
 
-**🟢 要検討** · complete
+**🟢 要検討** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] Qwen3-4Bを基盤に、人材マッチングの複数タスクをSFTとGSPOで後学習する論文である（https://arxiv.org/abs/2612.04106v1、取得日2026-12-03）。
+\[事実\] Qwen3-4Bを基盤に、人材マッチングの複数タスクをSFTとGSPOで後学習する論文である（[出典](https://arxiv.org/abs/2612.04106v1)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] 小型モデルの業務品質とGPU servingを併せた報告として検討価値があるが、用途固有の結果を汎用品質に一般化しない（根拠：https://arxiv.org/html/2612.04106v1、取得日2026-12-03）。
+**判定理由：** \[推論\] 小型モデルの業務品質とGPU servingを併せた報告として検討価値があるが、用途固有の結果を汎用品質に一般化しない（根拠：[出典](https://arxiv.org/html/2612.04106v1)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 著者のserving評価はQwen3-4BへのLoRA、vLLM、single NVIDIA L40、no-CoT、各タスク1,000 requests、最大concurrency 8の飽和負荷である（https://arxiv.org/html/2612.04106v1、取得日2026-12-03）。
+**評価環境：** \[事実\] 著者のserving評価はQwen3-4BへのLoRA、vLLM、single NVIDIA L40、no-CoT、各タスク1,000 requests、最大concurrency 8の飽和負荷である（[出典](https://arxiv.org/html/2612.04106v1)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 著者は構造化タスクのexact-matchがSFTで「72.4/59.8」、RL4で「88.4/64.1」と報告する（https://arxiv.org/abs/2612.04106v1、取得日2026-12-03）。
-- \[事実\] 著者のsingle-GPU QPSはoverall matching「5.55」、dimension extraction「7.34」、dimension-level matching「1.43」で、end-to-end latencyには前後処理を含む（https://arxiv.org/html/2612.04106v1、取得日2026-12-03）。
+- \[事実\] 著者は構造化タスクのexact-matchがSFTで「72.4/59.8」、RL4で「88.4/64.1」と報告する（[出典](https://arxiv.org/abs/2612.04106v1)、取得日2026-12-03）。
+- \[事実\] 著者のsingle-GPU QPSはoverall matching「5.55」、dimension extraction「7.34」、dimension-level matching「1.43」で、end-to-end latencyには前後処理を含む（[出典](https://arxiv.org/html/2612.04106v1)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 著者はオンライン導入で職種による正負の効果が相殺され、全体一律の再ランキング介入を支持しないと報告する（https://arxiv.org/abs/2612.04106v1、取得日2026-12-03）。
+- \[事実\] 著者はオンライン導入で職種による正負の効果が相殺され、全体一律の再ランキング介入を支持しないと報告する（[出典](https://arxiv.org/abs/2612.04106v1)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -510,23 +510,23 @@
 
 ## 🆕 NEW · Counter with peace! Persona-guided Discrete Stochastic Processes for Conditioned Counterspeech Generation
 
-**🟢 要検討** · complete
+**🟢 要検討** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] persona条件付きcounterspeech向けの離散拡散方式PULSEとPeaceCONANを提案する論文である（https://arxiv.org/abs/2612.03629v1、取得日2026-12-03）。
+\[事実\] persona条件付きcounterspeech向けの離散拡散方式PULSEとPeaceCONANを提案する論文である（[出典](https://arxiv.org/abs/2612.03629v1)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] persona制御という品質・機能面の研究候補として検討価値があるが、推論効率の改善は確認できない（根拠：https://arxiv.org/html/2612.03629v1、取得日2026-12-03）。
+**判定理由：** \[推論\] persona制御という品質・機能面の研究候補として検討価値があるが、推論効率の改善は確認できない（根拠：[出典](https://arxiv.org/html/2612.03629v1)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 論文は4-bit quantization、LoRA r=16・alpha=32、NVIDIA A100の80 GBでの学習、72%/8%/20% splitとseed 42を記載する（https://arxiv.org/html/2612.03629v1、取得日2026-12-03）。
+**評価環境：** \[事実\] 論文は4-bit quantization、LoRA r=16・alpha=32、NVIDIA A100の80 GBでの学習、72%/8%/20% splitとseed 42を記載する（[出典](https://arxiv.org/html/2612.03629v1)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 著者は36 baselinesに対し、ROUGE-1とBERTScoreで「approximately 3 points」、ROUGE-2とcosine similarityで「approximately 2 points」の改善を主張する（https://arxiv.org/abs/2612.03629v1、取得日2026-12-03）。
+- \[事実\] 著者は36 baselinesに対し、ROUGE-1とBERTScoreで「approximately 3 points」、ROUGE-2とcosine similarityで「approximately 2 points」の改善を主張する（[出典](https://arxiv.org/abs/2612.03629v1)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 著者は評価設定が推論latency向けには最適化されていないと明記し、persona指標が包括的な修辞品質を意味しないことも説明する（https://arxiv.org/html/2612.03629v1、取得日2026-12-03）。
+- \[事実\] 著者は評価設定が推論latency向けには最適化されていないと明記し、persona指標が包括的な修辞品質を意味しないことも説明する（[出典](https://arxiv.org/html/2612.03629v1)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
@@ -545,24 +545,24 @@
 
 ## 🆕 NEW · Benchmarking Small Language Models for Legal Retrieval-Augmented Generation: Structural Validity, Citation Compliance, and Inference Efficiency
 
-**🟢 要検討** · complete
+**🟢 要検討** · 検証完了
 
 ### A. 更新内容と判定
 
-\[事実\] llama.cppを使うローカル法律RAGで、小型モデルの構造遵守・引用・推論効率を比較する論文である（https://arxiv.org/abs/2612.01130v2、取得日2026-12-03）。
+\[事実\] llama.cppを使うローカル法律RAGで、小型モデルの構造遵守・引用・推論効率を比較する論文である（[出典](https://arxiv.org/abs/2612.01130v2)、取得日2026-12-03）。
 
-**判定理由：** \[推論\] 品質と速度を別評価する比較設計に価値があるが、単一環境の結果を他のハードウェアへ直接転用できない（根拠：https://arxiv.org/html/2612.01130v2、取得日2026-12-03）。
+**判定理由：** \[推論\] 品質と速度を別評価する比較設計に価値があるが、単一環境の結果を他のハードウェアへ直接転用できない（根拠：[出典](https://arxiv.org/html/2612.01130v2)、取得日2026-12-03）。
 
-**評価環境：** \[事実\] 著者の環境はi7-1360P、GPU「Not Used」、RAM「15.69 GB detected (16 GB approx.)」、Windows 10 Home、llama-cpp-python「0.3.36」で、context 4,096、最大160 new tokens、temperature 0.1、top-p 0.9を用いる（https://arxiv.org/html/2612.01130v2、取得日2026-12-03）。
+**評価環境：** \[事実\] 著者の環境はi7-1360P、GPU「Not Used」、RAM「15.69 GB detected (16 GB approx.)」、Windows 10 Home、llama-cpp-python「0.3.36」で、context 4,096、最大160 new tokens、temperature 0.1、top-p 0.9を用いる（[出典](https://arxiv.org/html/2612.01130v2)、取得日2026-12-03）。
 
 ### B. 性能報告と再現状況
 
-- \[事実\] 著者はLlama-3.2-1Bのmean end-to-end throughputを「6.21 tokens/s」、Phi-3 Mini Q4のcitation-grounded response rateを「0.38」、mean TTFTを「69.11 s」と報告する（https://arxiv.org/abs/2612.01130v2、取得日2026-12-03）。
-- \[事実\] これは論文著者による比較実験であり、この論文の結果を独立に追試した再現ソースは未確認（https://arxiv.org/html/2612.01130v2、取得日2026-12-03）。
+- \[事実\] 著者はLlama-3.2-1Bのmean end-to-end throughputを「6.21 tokens/s」、Phi-3 Mini Q4のcitation-grounded response rateを「0.38」、mean TTFTを「69.11 s」と報告する（[出典](https://arxiv.org/abs/2612.01130v2)、取得日2026-12-03）。
+- \[事実\] これは論文著者による比較実験であり、この論文の結果を独立に追試した再現ソースは未確認（[出典](https://arxiv.org/html/2612.01130v2)、取得日2026-12-03）。
 
 ### C. 負の情報
 
-- \[事実\] 引用指標は法的正確性を検証せず、全50 queriesを用いた結果は公式40-query test splitの結果ではないと明記される（https://arxiv.org/html/2612.01130v2、取得日2026-12-03）。
+- \[事実\] 引用指標は法的正確性を検証せず、全50 queriesを用いた結果は公式40-query test splitの結果ではないと明記される（[出典](https://arxiv.org/html/2612.01130v2)、取得日2026-12-03）。
 
 ### D. 未確認事項
 
