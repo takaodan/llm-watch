@@ -129,3 +129,6 @@ Codex CLIをインストール・認証した環境で実行します。
 - [判断用プロンプト](prompts/judge.txt)
 - [最新の検知結果](reports/latest.md)
 - [構築・運用ドキュメント](LLM動向%20監視環境%20構築ドキュメント.md)
+
+## ブックマーク
+https://github.com/MiniMax-AI/MiniMax-M4/blob/main/docs/MiniMax_M4_Technical_Report.pdf
