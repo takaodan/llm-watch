@@ -19,7 +19,7 @@ from update_readme import START, END, render
 BASE = Path(__file__).resolve().parent
 JST = timezone(timedelta(hours=9))
 DECISIONS = ('要検討', '要実測', '保留', '対象外')
-ICONS = dict(zip(DECISIONS, ('🟢', '🔵', '🟡', '⚪')))
+ICONS = dict(zip(DECISIONS, ('🔵', '🟢', '🟡', '🔴')))
 
 
 def write_json(path, data):

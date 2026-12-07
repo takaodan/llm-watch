@@ -9,7 +9,10 @@ from urllib.parse import urlsplit
 
 START = '<!-- verification-summary:start -->'
 END = '<!-- verification-summary:end -->'
+SAMPLE_START = '<!-- verification-sample:start -->'
+SAMPLE_END = '<!-- verification-sample:end -->'
 BASE = Path(__file__).resolve().parent
+DECISION_ICONS = {'要検討': '🔵', '要実測': '🟢', '保留': '🟡', '対象外': '🔴'}
 
 
 def section(text):
@@ -22,12 +25,34 @@ def section(text):
     return start, end
 
 
+def sample_rows(report):
+    lines = report.splitlines()
+    for index, line in enumerate(lines):
+        if line.startswith('|') and '新着' in line and '判定' in line:
+            rows = []
+            for candidate in lines[index:index + 8]:
+                if candidate.startswith('|'):
+                    rows.append(candidate)
+                elif rows:
+                    break
+            if len(rows) < 4:
+                raise ValueError('検証サマリーにサンプル用の項目が3件ありません')
+            return '\n'.join(rows[:5])
+    raise ValueError('検証サマリーに「新着」「判定」テーブルがありません')
+
+
 def render(readme, report):
     start, end = section(readme)
     source_start, source_end = section(report)
     summary = report[source_start:source_end].strip()
     if not summary:
         raise ValueError('検証サマリーが空です')
+
+    for decision, icon in DECISION_ICONS.items():
+        summary = re.sub(r'(?:🟢|🔵|🟡|⚪|🔴)(?=\s*' + re.escape(decision) + r')', icon, summary)
+
+    sample_start, sample_end = section_markers(readme, SAMPLE_START, SAMPLE_END)
+    sample = sample_rows(summary)
 
     def relocate(match):
         url = match.group(1)
@@ -36,7 +61,20 @@ def render(readme, report):
         return '](' + posixpath.normpath('reports/' + url) + ')'
 
     summary = re.sub(r'\]\(([^\s)]+)\)', relocate, summary)
-    return readme[:start] + '\n\n' + summary + '\n\n' + readme[end:]
+    sample = re.sub(r'\]\(([^\s)]+)\)', relocate, sample)
+    updated = readme[:start] + '\n\n' + summary + '\n\n' + readme[end:]
+    sample_start, sample_end = section_markers(updated, SAMPLE_START, SAMPLE_END)
+    return updated[:sample_start] + '\n\n' + sample + '\n\n' + updated[sample_end:]
+
+
+def section_markers(text, start_marker, end_marker):
+    if text.count(start_marker) != 1 or text.count(end_marker) != 1:
+        raise ValueError(f'{start_marker} / {end_marker} のマーカーが各1個必要です')
+    start = text.index(start_marker) + len(start_marker)
+    end = text.index(end_marker)
+    if end < start:
+        raise ValueError('マーカーの順序が不正です')
+    return start, end
 
 
 def main():
