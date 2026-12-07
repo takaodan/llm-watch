@@ -1,0 +1,30 @@
+{
+  "run_id": "2026-12-06T123143+0900-103c631d",
+  "status": "partial",
+  "started_at": "2026-12-06T12:31:43.205239+09:00",
+  "candidate_ids": [
+    "rel:ollama/ollama|tag:github.com,2008:Repository/658928958/v0.40.21",
+    "rel:ollama/ollama|tag:github.com,2008:Repository/658928958/v0.40.21-rc0",
+    "rel:ollama/ollama|tag:github.com,2008:Repository/658928958/v0.40.20",
+    "rel:ollama/ollama|tag:github.com,2008:Repository/658928958/v0.40.20-rc3",
+    "rel:ollama/ollama|tag:github.com,2008:Repository/658928958/v0.40.20-rc2",
+    "pr:ollama/ollama|20201",
+    "pr:ollama/ollama|20200",
+    "pr:ollama/ollama|20186",
+    "pr:ollama/ollama|20183",
+    "pr:ollama/ollama|20172",
+    "hf:Qwen|Qwen/Qwen4-35B-A3B-FP8",
+    "hf:Qwen|Qwen/Qwen4-35B-A3B",
+    "hf:google|google/medgemma-2-26B-A4B-it",
+    "hf:google|google/medgemma-2-E4B-it",
+    "hf:microsoft|microsoft/Sico-GUI-9B",
+    "hf:microsoft|microsoft/Sico-GUI-4B",
+    "hf:microsoft|microsoft/Sico-GUI-2B",
+    "hf:microsoft|microsoft/Sico-GUI-0.8B",
+    "hf:allenai|allenai/Molmo3-8B",
+    "hf:allenai|allenai/vernier"
+  ],
+  "evidence_checked_at": "2026-12-06T03:33:25+00:00",
+  "presentation_updated_at": "2026-12-06T12:39:08.857604+09:00",
+  "input_sha256": "fefbd3bedc94615d805baf34adde03132f2e439c7c7d56b17c71d40c9e3894df"
+}

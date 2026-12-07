@@ -1,0 +1,182 @@
+[
+  {
+    "key": "tag:github.com,2008:Repository/658928958/v0.40.21",
+    "title": "v0.40.21",
+    "url": "https://github.com/ollama/ollama/releases/tag/v0.40.21",
+    "kind": "GitHub release: ollama/ollama",
+    "event_time": "2026-12-04T05:22:25Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "rel:ollama/ollama"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/658928958/v0.40.21-rc0",
+    "title": "v0.40.21-rc0",
+    "url": "https://github.com/ollama/ollama/releases/tag/v0.40.21-rc0",
+    "kind": "GitHub release: ollama/ollama",
+    "event_time": "2026-12-04T00:29:06Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "rel:ollama/ollama"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/658928958/v0.40.20",
+    "title": "v0.40.20",
+    "url": "https://github.com/ollama/ollama/releases/tag/v0.40.20",
+    "kind": "GitHub release: ollama/ollama",
+    "event_time": "2026-12-04T01:22:45Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "rel:ollama/ollama"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/658928958/v0.40.20-rc3",
+    "title": "v0.40.20-rc3",
+    "url": "https://github.com/ollama/ollama/releases/tag/v0.40.20-rc3",
+    "kind": "GitHub release: ollama/ollama",
+    "event_time": "2026-12-03T19:31:14Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "rel:ollama/ollama"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/658928958/v0.40.20-rc2",
+    "title": "v0.40.20-rc2",
+    "url": "https://github.com/ollama/ollama/releases/tag/v0.40.20-rc2",
+    "kind": "GitHub release: ollama/ollama",
+    "event_time": "2026-12-03T16:46:00Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "rel:ollama/ollama"
+  },
+  {
+    "key": "20201",
+    "title": "cmd: format model parameter count to 3 significant digits",
+    "url": "https://github.com/ollama/ollama/pull/20201",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-05T12:21:21Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "20200",
+    "title": "model/parsers: trim whitespace after the thinking close tag when it arrives in a later chunk",
+    "url": "https://github.com/ollama/ollama/pull/20200",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-05T11:36:36Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "20186",
+    "title": "cli: set thinking levels according to the model",
+    "url": "https://github.com/ollama/ollama/pull/20186",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-05T00:12:05Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "20183",
+    "title": "apicompattest: test compatible endpoints with the same model outputs",
+    "url": "https://github.com/ollama/ollama/pull/20183",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-04T22:44:49Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "20172",
+    "title": "model/parsers: test Qwen3.5 thinking across chunk boundaries",
+    "url": "https://github.com/ollama/ollama/pull/20172",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-04T17:55:56Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "Qwen/Qwen4-35B-A3B-FP8",
+    "title": "Qwen/Qwen4-35B-A3B-FP8",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B-FP8",
+    "kind": "HF repo: Qwen",
+    "event_time": "2026-12-03T02:46:44.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:Qwen"
+  },
+  {
+    "key": "Qwen/Qwen4-35B-A3B",
+    "title": "Qwen/Qwen4-35B-A3B",
+    "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B",
+    "kind": "HF repo: Qwen",
+    "event_time": "2026-12-03T02:45:46.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:Qwen"
+  },
+  {
+    "key": "google/medgemma-2-26B-A4B-it",
+    "title": "google/medgemma-2-26B-A4B-it",
+    "url": "https://huggingface.co/google/medgemma-2-26B-A4B-it",
+    "kind": "HF repo: google",
+    "event_time": "2026-12-01T10:30:53.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:google"
+  },
+  {
+    "key": "google/medgemma-2-E4B-it",
+    "title": "google/medgemma-2-E4B-it",
+    "url": "https://huggingface.co/google/medgemma-2-E4B-it",
+    "kind": "HF repo: google",
+    "event_time": "2026-12-01T10:29:45.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:google"
+  },
+  {
+    "key": "microsoft/Sico-GUI-9B",
+    "title": "microsoft/Sico-GUI-9B",
+    "url": "https://huggingface.co/microsoft/Sico-GUI-9B",
+    "kind": "HF repo: microsoft",
+    "event_time": "2026-12-04T07:06:55.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:microsoft"
+  },
+  {
+    "key": "microsoft/Sico-GUI-4B",
+    "title": "microsoft/Sico-GUI-4B",
+    "url": "https://huggingface.co/microsoft/Sico-GUI-4B",
+    "kind": "HF repo: microsoft",
+    "event_time": "2026-12-04T07:06:52.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:microsoft"
+  },
+  {
+    "key": "microsoft/Sico-GUI-2B",
+    "title": "microsoft/Sico-GUI-2B",
+    "url": "https://huggingface.co/microsoft/Sico-GUI-2B",
+    "kind": "HF repo: microsoft",
+    "event_time": "2026-12-04T07:06:50.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:microsoft"
+  },
+  {
+    "key": "microsoft/Sico-GUI-0.8B",
+    "title": "microsoft/Sico-GUI-0.8B",
+    "url": "https://huggingface.co/microsoft/Sico-GUI-0.8B",
+    "kind": "HF repo: microsoft",
+    "event_time": "2026-12-04T07:06:48.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:microsoft"
+  },
+  {
+    "key": "allenai/Molmo3-8B",
+    "title": "allenai/Molmo3-8B",
+    "url": "https://huggingface.co/allenai/Molmo3-8B",
+    "kind": "HF repo: allenai",
+    "event_time": "2026-12-02T17:07:11.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:allenai"
+  },
+  {
+    "key": "allenai/vernier",
+    "title": "allenai/vernier",
+    "url": "https://huggingface.co/allenai/vernier",
+    "kind": "HF repo: allenai",
+    "event_time": "2026-12-02T11:50:06.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:allenai"
+  }
+]
