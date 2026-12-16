@@ -1,0 +1,29 @@
+[
+  {
+    "key": "microsoft/Sico-GUI-2B",
+    "title": "microsoft/Sico-GUI-2B",
+    "url": "https://huggingface.co/microsoft/Sico-GUI-2B",
+    "kind": "HF repo: microsoft",
+    "event_time": "2026-12-04T07:06:50.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:microsoft"
+  },
+  {
+    "key": "allenai/vernier",
+    "title": "allenai/vernier",
+    "url": "https://huggingface.co/allenai/vernier",
+    "kind": "HF repo: allenai",
+    "event_time": "2026-12-02T11:50:06.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:allenai"
+  },
+  {
+    "key": "allenai/Molmo3-4B",
+    "title": "allenai/Molmo3-4B",
+    "url": "https://huggingface.co/allenai/Molmo3-4B",
+    "kind": "HF repo: allenai",
+    "event_time": "2026-11-24T19:35:50.000Z",
+    "fetched": "2026-12-06T01:01:39+00:00",
+    "source": "hf:allenai"
+  }
+]
