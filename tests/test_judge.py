@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import judge
-from update_readme import START, END
+from update_readme import START, END, SAMPLE_START, SAMPLE_END
 
 
 ITEM = {'source': 'rel:o/r', 'key': '1', 'title': 'release', 'url': 'https://github.com/o/r/releases/1'}
@@ -118,6 +118,100 @@ class Judge(unittest.TestCase):
                 self.assertEqual(judge.run(base, None, prepare_only=True), 0)
                 execute.assert_not_called()
             self.assertFalse((base/'state/reviewed.json').exists())
+
+    def test_extract_json_object_handles_fences_and_prose(self):
+        raw = '前置き\n```json\n{"summary": "ok", "candidates": []}\n```\n後書き'
+        self.assertEqual(judge.extract_json_object(raw), {'summary': 'ok', 'candidates': []})
+        with self.assertRaises(ValueError):
+            judge.extract_json_object('not json')
+        with self.assertRaises(ValueError):
+            judge.extract_json_object('[1, 2, 3]')
+
+    def test_gemini_backend_runs_and_records_manifest(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); self.setup_base(base)
+            (base/'README.md').write_text(
+                '手動タイトル\n' + START + '\n旧結果\n' + END + '\n'
+                + SAMPLE_START + '\n旧サンプル\n' + SAMPLE_END + '\n手動説明'
+            )
+            items = [dict(ITEM, key=str(i), title=f'release-{i}', url=f'https://github.com/o/r/releases/{i}')
+                     for i in (1, 2, 3)]
+            (base/'reports/items.jsonl').write_text('\n'.join(json.dumps(it) for it in items) + '\n')
+
+            def fake_gemini(command, **kwargs):
+                self.assertEqual(command[0], 'gemini')
+                self.assertIn('--output-format', command)
+                self.assertIn('json', command)
+                self.assertIn('-m', command)
+                self.assertIn('gemini-2.5-pro', command)
+                self.assertIn('input.json', (Path(kwargs['cwd']) / 'input.json').name)
+                candidates = [dict(result()['candidates'][0], id=judge.identity(it)) for it in items]
+                payload = {'response': '```json\n' + json.dumps({'summary': '検証結果', 'candidates': candidates}) + '\n```'}
+                return subprocess.CompletedProcess(command, 0, stdout=json.dumps(payload))
+
+            with patch('judge.subprocess.run', side_effect=fake_gemini) as execute:
+                self.assertEqual(judge.run(base, 'gemini', backend='gemini', model='gemini-2.5-pro'), 0)
+                execute.assert_called_once()
+            manifests = list((base/'reports/judgments').glob('*/manifest.json'))
+            self.assertEqual(len(manifests), 1)
+            manifest = json.loads(manifests[0].read_text())
+            self.assertEqual(manifest['backend'], 'gemini')
+            self.assertEqual(manifest['model'], 'gemini-2.5-pro')
+            reviewed = json.loads((base/'state/reviewed.json').read_text())['reviewed']
+            for it in items:
+                self.assertIn(judge.identity(it), reviewed)
+
+    def test_gemini_backend_error_in_envelope_raises(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); self.setup_base(base)
+            err_proc = subprocess.CompletedProcess(['gemini'], 0, stdout=json.dumps({'error': {'message': 'quota'}}))
+            with patch('judge.subprocess.run', return_value=err_proc):
+                with self.assertRaises(RuntimeError):
+                    judge.run(base, 'gemini', backend='gemini')
+            self.assertFalse((base/'state/reviewed.json').exists())
+
+    def test_agy_backend_runs_with_structured_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); self.setup_base(base)
+            (base/'README.md').write_text(
+                '手動タイトル\n' + START + '\n旧結果\n' + END + '\n'
+                + SAMPLE_START + '\n旧サンプル\n' + SAMPLE_END + '\n手動説明'
+            )
+            items = [dict(ITEM, key=str(i), title=f'release-{i}', url=f'https://github.com/o/r/releases/{i}')
+                     for i in (1, 2, 3)]
+            (base/'reports/items.jsonl').write_text('\n'.join(json.dumps(it) for it in items) + '\n')
+
+            def fake_agy(command, **kwargs):
+                self.assertEqual(command[0], 'agy')
+                self.assertIn('--output-format', command)
+                self.assertIn('--json-schema', command)
+                self.assertIn('--print', command)
+                candidates = [dict(result()['candidates'][0], id=judge.identity(it)) for it in items]
+                payload = {'structured_output': {'summary': '検証結果', 'candidates': candidates}}
+                return subprocess.CompletedProcess(command, 0, stdout=json.dumps(payload))
+
+            with patch('judge.subprocess.run', side_effect=fake_agy) as execute:
+                self.assertEqual(judge.run(base, 'agy', backend='agy'), 0)
+                execute.assert_called_once()
+            manifests = list((base/'reports/judgments').glob('*/manifest.json'))
+            self.assertEqual(len(manifests), 1)
+            manifest = json.loads(manifests[0].read_text())
+            self.assertEqual(manifest['backend'], 'agy')
+
+    def test_resolve_backend_binary_and_model(self):
+        cfg = {'judge_backend': 'gemini', 'judge_model': 'gemini-2.5-pro'}
+        with patch.dict('os.environ', {'GEMINI_BIN': '/custom/gemini', 'GEMINI_MODEL': 'gemini-2.5-flash',
+                                       'AGY_BIN': '/custom/agy', 'AGY_MODEL': 'gemini-4-neon'}, clear=False):
+            self.assertEqual(judge.resolve_backend(None, cfg), 'gemini')
+            self.assertEqual(judge.resolve_backend('codex', cfg), 'codex')
+            self.assertEqual(judge.resolve_backend_binary('gemini'), '/custom/gemini')
+            self.assertEqual(judge.resolve_backend_binary('agy'), '/custom/agy')
+            self.assertEqual(judge.resolve_model('gemini', None, cfg), 'gemini-2.5-flash')
+            self.assertEqual(judge.resolve_model('gemini', 'gemini-2.5-pro', cfg), 'gemini-2.5-pro')
+            self.assertEqual(judge.resolve_model('agy', None, cfg), 'gemini-4-neon')
+        with patch.dict('os.environ', {}, clear=True):
+            self.assertEqual(judge.resolve_backend(None, cfg), 'gemini')
+            self.assertEqual(judge.resolve_model('gemini', None, cfg), 'gemini-2.5-pro')
 
 
 if __name__ == '__main__':

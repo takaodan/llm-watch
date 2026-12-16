@@ -20,6 +20,7 @@ BASE = Path(__file__).resolve().parent
 JST = timezone(timedelta(hours=9))
 DECISIONS = ('要検討', '要実測', '保留', '対象外')
 ICONS = dict(zip(DECISIONS, ('🔵', '🟢', '🟡', '🔴')))
+BACKENDS = ('codex', 'gemini', 'agy')
 
 
 def write_json(path, data):
@@ -181,12 +182,109 @@ def render_reports(result, items, run_id, now):
     return '\n'.join(summary), '\n'.join(detail), evidence.isoformat() if evidence else None
 
 
-def run(base, codex, limit=20, timeout=1800, prepare_only=False):
+def extract_json_object(text):
+    """Extract a JSON object from raw model output, tolerating Markdown code fences."""
+    cleaned = text.strip()
+    if cleaned.startswith('```'):
+        cleaned = re.sub(r'^```(?:json)?\s*\n?', '', cleaned)
+        cleaned = re.sub(r'\n?```\s*$', '', cleaned).strip()
+    try:
+        data = json.loads(cleaned)
+    except json.JSONDecodeError:
+        start, end = cleaned.find('{'), cleaned.rfind('}')
+        if start == -1 or end <= start:
+            raise ValueError('JSON object not found in model output')
+        data = json.loads(cleaned[start:end + 1])
+    if not isinstance(data, dict):
+        raise ValueError('model output JSON must be an object')
+    return data
+
+
+def invoke_codex(binary, work, schema, instruction, log_file, timeout, model=None):
+    result_path = work / 'result.json'
+    command = [binary, 'exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only',
+               '-c', 'web_search="live"', '-C', str(work), '--output-schema', str(schema),
+               '-o', str(result_path)]
+    if model:
+        command += ['-m', model]
+    command.append('-')
+    done = subprocess.run(command, input=instruction, text=True, stdout=log_file, stderr=log_file, timeout=timeout)
+    if done.returncode:
+        raise RuntimeError(f'Codex exit {done.returncode}')
+    return json.loads(result_path.read_text(encoding='utf-8'))
+
+
+def invoke_gemini(binary, work, schema, instruction, log_file, timeout, model=None):
+    schema_text = schema.read_text(encoding='utf-8')
+    gemini_instruction = (
+        instruction
+        + '\n\n# 出力JSONスキーマ（厳守）\n'
+        + 'Markdownのコードブロックや前置き・後書きを付けず、以下のJSON Schemaに厳密準拠したJSONオブジェクト単体だけを出力すること。\n'
+        + schema_text
+    )
+    approval_mode = os.environ.get('GEMINI_APPROVAL_MODE', 'yolo')
+    command = [binary, '--skip-trust', '--output-format', 'json', '--approval-mode', approval_mode,
+               '-p', '標準入力の指示に従い、作業ディレクトリのinput.jsonとverify.jsonlを検証し、指定JSONスキーマ単体のみを出力してください。']
+    if model:
+        command += ['-m', model]
+    done = subprocess.run(command, input=gemini_instruction, text=True, cwd=str(work),
+                          stdout=subprocess.PIPE, stderr=log_file, timeout=timeout)
+    if done.stdout:
+        log_file.write(done.stdout + '\n')
+    if done.returncode:
+        raise RuntimeError(f'Gemini CLI exit {done.returncode}')
+    envelope = json.loads(done.stdout)
+    if envelope.get('error'):
+        raise RuntimeError(f"Gemini CLI error: {envelope['error']}")
+    response_text = envelope.get('response')
+    if not isinstance(response_text, str) or not response_text.strip():
+        raise RuntimeError('Gemini CLI returned empty response')
+    return extract_json_object(response_text)
+
+
+def invoke_agy(binary, work, schema, instruction, log_file, timeout, model=None):
+    mode = os.environ.get('AGY_MODE', 'auto')
+    command = [binary, '--output-format', 'json', '--json-schema', str(schema),
+               '--disable-slash-commands', '--mode', mode, '--dangerously-skip-permissions']
+    if model:
+        command += ['--model', model]
+    command += ['--print', instruction]
+    done = subprocess.run(command, text=True, cwd=str(work),
+                          stdout=subprocess.PIPE, stderr=log_file, timeout=timeout)
+    if done.stdout:
+        log_file.write(done.stdout + '\n')
+    if done.returncode:
+        raise RuntimeError(f'Antigravity CLI exit {done.returncode}')
+    envelope = json.loads(done.stdout)
+    if envelope.get('is_error') or envelope.get('error'):
+        raise RuntimeError(f"Antigravity CLI error: {envelope.get('error') or envelope.get('result')}")
+    structured = envelope.get('structured_output')
+    if isinstance(structured, dict):
+        return structured
+    for key in ('result', 'response'):
+        val = envelope.get(key)
+        if isinstance(val, dict):
+            return val
+        if isinstance(val, str) and val.strip():
+            return extract_json_object(val)
+    raise RuntimeError('Antigravity CLI returned empty response')
+
+
+BACKEND_RUNNERS = {
+    'codex': invoke_codex,
+    'gemini': invoke_gemini,
+    'agy': invoke_agy,
+}
+
+
+def run(base, backend_bin, limit=20, timeout=1800, prepare_only=False, backend='codex', model=None):
+    if backend not in BACKEND_RUNNERS:
+        raise ValueError(f'unsupported backend: {backend}')
     state_path = base / 'state/reviewed.json'
     state = json.loads(state_path.read_text()) if state_path.exists() else {'reviewed': {}}
     items = pending_items(base / 'reports/items.jsonl', state['reviewed'])[:limit]
     if not items:
-        print('未検証の新着なし。Codexは起動しません。')
+        print(f'未検証の新着なし。{backend}は起動しません。')
         return 0
     now = datetime.now(JST)
     run_id = now.strftime('%Y-%m-%dT%H%M%S%z') + '-' + uuid.uuid4().hex[:8]
@@ -195,11 +293,13 @@ def run(base, codex, limit=20, timeout=1800, prepare_only=False):
     write_json(out / 'input.json', items)
     prompt = (base / 'prompts/judge.txt').read_text()
     (out / 'prompt.txt').write_text(prompt)
-    manifest = {'run_id': run_id, 'status': 'prepared', 'started_at': now.isoformat(),
+    manifest = {'run_id': run_id, 'status': 'prepared', 'backend': backend, 'started_at': now.isoformat(),
                 'candidate_ids': [identity(it) for it in items], 'evidence_checked_at': None}
+    if model:
+        manifest['model'] = model
     write_json(out / 'manifest.json', manifest)
     if prepare_only:
-        print(f'入力準備のみ: {out} ({len(items)}件)。Codex・公開・既読更新は未実行。')
+        print(f'入力準備のみ: {out} ({len(items)}件)。検証実行・公開・既読更新は未実行。')
         return 0
     old_report = (base / 'reports/README.md').read_text()
     old_readme = (base / 'README.md').read_text()
@@ -216,7 +316,7 @@ def run(base, codex, limit=20, timeout=1800, prepare_only=False):
                 except Exception as e:
                     metadata.append({'repo': it['key'], 'error': type(e).__name__})
         (out / 'verify.jsonl').write_text(''.join(json.dumps(x, ensure_ascii=False)+'\n' for x in metadata))
-        # Codex receives only input, prompt and schema in an isolated read-only directory.
+        # Backend receives only input, prompt and schema in an isolated working directory.
         with tempfile.TemporaryDirectory(prefix='llm-watch-judge-') as work:
             work = Path(work)
             write_json(work / 'input.json', items)
@@ -230,15 +330,11 @@ root README、レポート、状態、Gitを編集しない。指示書中のフ
 最終出力は指定JSONスキーマだけ。全候補を過不足なく含める。claimsは投稿者の主張と独立再現を区別し、各主張に出典URLを含める。
 unknownsには未確認事項を明記。判定理由は推論と事実を区別。要素のHTMLやMarkdown装飾は不要。
 '''
-            result_path = work / 'result.json'
-            command = [codex, 'exec', '--ephemeral', '--skip-git-repo-check', '--sandbox', 'read-only',
-                       '-c', 'web_search="live"', '-C', str(work), '--output-schema', str(schema),
-                       '-o', str(result_path), '-']
-            with (base / 'logs' / (run_id + '.log')).open('w') as log:
-                done = subprocess.run(command, input=instruction, text=True, stdout=log, stderr=log, timeout=timeout)
-            if done.returncode:
-                raise RuntimeError(f'Codex exit {done.returncode}; see logs/{run_id}.log')
-            result = json.loads(result_path.read_text())
+            with (base / 'logs' / (run_id + '.log')).open('w', encoding='utf-8') as log:
+                try:
+                    result = BACKEND_RUNNERS[backend](backend_bin, work, schema, instruction, log, timeout, model=model)
+                except RuntimeError as e:
+                    raise RuntimeError(f'{e}; see logs/{run_id}.log') from e
         candidates = validate_result(result, items)
         if not any(c['verification_status'] == 'complete' for c in candidates):
             write_json(out / 'result.json', result)
@@ -279,26 +375,81 @@ unknownsには未確認事項を明記。判定理由は推論と事実を区別
         raise
 
 
+def load_config(base=BASE):
+    path = base / 'config.json'
+    if not path.exists():
+        return {}
+    return json.loads(path.read_text(encoding='utf-8'))
+
+
+def resolve_backend(cli_backend, config=None):
+    cfg = config or {}
+    return cli_backend or os.environ.get('LLM_WATCH_JUDGE_BACKEND') or cfg.get('judge_backend') or 'codex'
+
+
+BACKEND_BIN_ENVS = {
+    'codex': 'CODEX_BIN',
+    'gemini': 'GEMINI_BIN',
+    'agy': 'AGY_BIN',
+}
+BACKEND_MODEL_ENVS = {
+    'codex': 'CODEX_MODEL',
+    'gemini': 'GEMINI_MODEL',
+    'agy': 'AGY_MODEL',
+}
+
+
+def resolve_backend_binary(backend):
+    env_key = BACKEND_BIN_ENVS[backend]
+    found = os.environ.get(env_key) or shutil.which(backend)
+    if found:
+        return found
+    if backend == 'agy':
+        fallback = Path.home() / '.gemini' / 'bin' / 'agy'
+        if fallback.is_file():
+            return str(fallback)
+    return None
+
+
+def resolve_model(backend, cli_model, config=None):
+    if cli_model:
+        return cli_model
+    env_key = BACKEND_MODEL_ENVS[backend]
+    if os.environ.get(env_key):
+        return os.environ[env_key]
+    cfg = config or {}
+    return cfg.get('judge_model') or None
+
+
 def main():
+    config = load_config(BASE)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--prepare-only', action='store_true')
+    parser.add_argument('--backend', choices=BACKENDS, default=None)
+    parser.add_argument('--model', default=None)
     parser.add_argument('--limit', type=int, default=20)
     parser.add_argument('--timeout', type=int, default=1800)
     args = parser.parse_args()
     if args.limit < 1 or args.timeout < 1:
         parser.error('limit and timeout must be positive')
+    backend = resolve_backend(args.backend, config)
+    if backend not in BACKENDS:
+        parser.error(f'unsupported backend: {backend}')
     for name in ('state', 'logs'):
         (BASE/name).mkdir(exist_ok=True)
-    codex = os.environ.get('CODEX_BIN') or shutil.which('codex')
-    if not codex and not args.prepare_only:
-        parser.error('codex not found; install CLI or set CODEX_BIN')
+    backend_bin = resolve_backend_binary(backend)
+    if not backend_bin and not args.prepare_only:
+        env_key = BACKEND_BIN_ENVS[backend]
+        parser.error(f'{backend} not found; install CLI or set {env_key}')
+    model = resolve_model(backend, args.model, config)
     with (BASE/'state/judge.lock').open('a') as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             parser.exit(3, '判断ジョブが実行中です\n')
         try:
-            parser.exit(run(BASE, codex, args.limit, args.timeout, args.prepare_only))
+            parser.exit(run(BASE, backend_bin, args.limit, args.timeout, args.prepare_only,
+                            backend=backend, model=model))
         except (Exception, KeyboardInterrupt) as e:
             parser.exit(1, f'判断ジョブ失敗: {e}\n')
 
