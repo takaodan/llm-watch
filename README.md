@@ -2,7 +2,7 @@
 
 **LLMモデルと推論ランタイムの更新情報を自動収集・検証・レポート化するPythonパイプライン**
 
-GitHub、Hugging Face、arXivから新着候補を収集し、Codex CLIで一次ソース・対応環境・根拠の確度を確認します。検知結果と検証結果を履歴付きMarkdownレポートに保存し、最新の検証サマリーをREADMEに反映します。
+GitHub、Hugging Face、arXivから新着候補を収集し、検証CLI（Antigravity CLI `agy`／Gemini CLI／Codex CLI、差し替え可能）で一次ソース・対応環境・根拠の確度を確認します。検知結果と検証結果を履歴付きMarkdownレポートに保存し、最新の検証サマリーをREADMEに反映します。
 
 ## 自動検証レポート（最新から3件）
 
@@ -20,18 +20,18 @@ GitHub、Hugging Face、arXivから新着候補を収集し、Codex CLIで一次
 
 | 項目 | 内容 |
 | --- | --- |
-| 主な技術 | Python 3、Bash、GitHub API、Hugging Face、arXiv、Codex CLI |
+| 主な技術 | Python 3、Bash、GitHub API、Hugging Face、arXiv、Antigravity CLI（`agy`）／Gemini CLI／Codex CLI |
 | 情報の管理 | JSONLの候補データ、処理状態、実行ログ、実行単位のレポート |
 | 検証の観点 | 公式情報・投稿者の測定・独立再現を区別し、環境や未確認事項を記録 |
-| 運用 | 検知のみ6時間ごとにcron実行。Codex CLIによる検証は手動実行 |
+| 運用 | 検知は6時間ごとにcron実行。検証（`agy`・最大10件）とレポート成果物のGitHub反映は毎日6:15にcron実行。バックエンド差し替え・手動実行にも対応 |
 
 ## システム構成
 
 | 工程 | 処理 | 主なファイル |
 | --- | --- | --- |
 | 1. 検知 | GitHub、Hugging Face、arXivから新着候補を取得し、重複を避けて蓄積 | `detect.py`、`run.sh` |
-| 2. 検証 | 未検証候補をバッチ処理し、根拠・環境・判定を構造化して記録 | `judge.py`、`run_judge.sh`、`prompts/judge.txt` |
-| 3. レポート | 実行ごとの詳細を保存し、最新サマリーをREADMEへ反映 | `reports/`、`update_readme.py` |
+| 2. 検証 | 未検証候補をバッチ処理し、根拠・環境・判定を構造化して記録（バックエンド差し替え対応） | `judge.py`、`run_judge.sh`、`run_judge_cron.sh`、`prompts/judge.txt` |
+| 3. レポート | 実行ごとの詳細を保存し、最新サマリーをREADMEへ反映（cron実行時はレポートのみ自動push） | `reports/`、`update_readme.py` |
 
 検証結果は「要検討／要実測／保留／対象外」で整理します。「要検討」は採用や性能優位の確定を意味しません。判定の根拠、対応環境、未確認事項は各レポートに記録します。
 
@@ -43,7 +43,7 @@ GitHub、Hugging Face、arXivから新着候補を収集し、Codex CLIで一次
 
 - Python 3（テスト環境は3.12.3）
 - Linux、macOS、またはWSL2などのBash環境
-- 検証を実行する場合はCodex CLIのインストールと認証
+- 検証を実行する場合は利用するCLI（Antigravity CLI `agy`／Gemini CLI／Codex CLI）のインストールと認証
 - Pythonの外部パッケージ依存はありません。標準ライブラリを使用します。
 - GitHub APIの利用上限を緩和したい場合は、任意で`GITHUB_TOKEN`を設定します。
 
@@ -56,11 +56,13 @@ cd llm-watch
 # 任意: GitHub API用トークンを設定（トークンなしでも実行可能）
 export GITHUB_TOKEN="<GitHub token>"
 
-# Codex CLIがPATHにない場合のみ設定
+# 利用する検証CLIがPATHにない場合のみ設定（agyは ~/.gemini/bin/agy も自動検出）
+export AGY_BIN="/path/to/agy"
+export GEMINI_BIN="/path/to/gemini"
 export CODEX_BIN="/path/to/codex"
 ```
 
-検知スクリプトは`GITHUB_TOKEN`を環境変数から読み込みます。継続運用ではトークンをスクリプトやGit管理対象ファイルに直接書かず、適切な権限の環境ファイルなどから読み込んでください。検証にはCodex CLIのログイン済み環境が必要です。
+検知スクリプトは`GITHUB_TOKEN`を環境変数から読み込みます。継続運用ではトークンをスクリプトやGit管理対象ファイルに直接書かず、適切な権限の環境ファイルなどから読み込んでください。既定の検証バックエンドは`config.json`の`judge_backend`（現在`agy`）で設定でき、`--backend`オプションや環境変数`LLM_WATCH_JUDGE_BACKEND`で差し替え可能です。
 
 ## 実行方法
 
@@ -68,23 +70,30 @@ export CODEX_BIN="/path/to/codex"
 # 1. 新着情報を収集
 ./run.sh
 
-# 2. 未検証候補を確認（Codex CLIを起動しない）
+# 2. 未検証候補を確認（検証CLIを起動しない）
 ./run_judge.sh --prepare-only
 
-# 3. 検証し、詳細レポートとREADMEサマリーを更新
+# 3. 検証し、詳細レポートとREADMEサマリーを更新（既定は config.json の judge_backend）
 ./run_judge.sh
+
+# バックエンドやモデルを明示して差し替える場合（agy / codex / gemini）
+./run_judge.sh --backend agy --limit 10
+./run_judge.sh --backend codex --limit 10
+./run_judge.sh --backend gemini --model gemini-2.5-pro
 ```
 
-候補がない場合、検証ジョブはCodex CLIを起動しません。1回の処理件数は既定で最大20件です。`./run_judge.sh --limit 5`のように上限を指定できます。失敗した候補は未処理として残り、次回に再試行します。
+候補がない場合、検証ジョブは検証CLIを起動しません。1回の処理件数は手動実行の既定で最大20件です。`./run_judge.sh --limit 5`のように上限を指定できます。失敗した候補は未処理として残り、次回に再試行します。
 
-実行ログは`logs/`、処理状態は`state/`に保存されます。これらとローカルの認証情報はGit管理対象外です。収集ジョブはJSTの0時・6時・12時・18時に実行し、Codex CLIを使う検証は自動実行しません。GitHubへの自動pushも行いません。
+実行ログは`logs/`、処理状態は`state/`に保存されます。これらとローカルの認証情報はGit管理対象外です。cronでは収集ジョブ（`run.sh`）をJSTの0時・6時・12時・18時に、日次検証ジョブ（`run_judge_cron.sh`、`agy`バックエンド・最大10件）を毎日JST 6:15に実行しています。日次検証ジョブは検証成功時にレポート成果物（`README.md`・`reports/README.md`・生成された`reports/judgments/<実行ID>/`）のみを`git commit --only`でGitHubへ自動pushし、ソースコードの変更は自動pushしません。
 
 ## ファイル構成
 
 | パス | 役割 | 更新タイミング |
 | --- | --- | --- |
+| `config.json` | 監視ソースと既定の検証バックエンド（`judge_backend` / `judge_model`） | 手動編集 |
 | `detect.py` / `run.sh` | 外部ソースから候補を収集 | 検知実行時 |
-| `judge.py` / `run_judge.sh` | 未検証候補の抽出、Codex CLIによる検証、出力チェック | 検証実行時 |
+| `judge.py` / `run_judge.sh` | 未検証候補の抽出、検証CLI（`agy`／`gemini`／`codex`）による検証、出力チェック | 検証実行時 |
+| `run_judge_cron.sh` | 毎日6:15のcron検証（`agy`・最大10件）とレポート成果物のみの自動commit・push | cron実行時 |
 | `prompts/judge.txt` / `schemas/` | 判定基準と出力形式 | 手動編集 |
 | `reports/items.jsonl` | 検知した候補データ | 検知時に追記 |
 | `reports/latest.md` | 最新の検知結果 | 検知実行時 |

@@ -8,6 +8,7 @@ logs/
 state/
 .vscode/
 .codex/
+.gemini/
 .agents/
 .aws/
 .readme-*
