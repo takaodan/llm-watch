@@ -1,0 +1,47 @@
+[
+  {
+    "key": "76000",
+    "title": "[MM][Perf][CG] Support ViT full CUDA graph for LLaVA-1.5 (CLIP/Siglip towers)",
+    "url": "https://github.com/vllm-project/vllm/pull/76000",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-20T14:40:42Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "35297",
+    "title": "cuda : use four rows per block for large four-column K-quant MMVQ on SM75",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/35297",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-20T10:06:04Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  },
+  {
+    "key": "35307",
+    "title": "CUDA: MMQ re-quant iq2_s to q8_0 on load",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/35307",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-20T14:16:06Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  },
+  {
+    "key": "35309",
+    "title": "model : GPT-NeoX use exact GELU from hidden_act metadata (fixes #31456)",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/35309",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-20T14:51:52Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13539",
+    "title": "b13539",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13539",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-20T10:48:15Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  }
+]
