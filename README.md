@@ -4,15 +4,17 @@
 
 GitHub、Hugging Face、arXivから新着候補を収集し、検証CLI（Antigravity CLI `agy`／Gemini CLI／Codex CLI、差し替え可能）で一次ソース・対応環境・根拠の確度を確認します。検知結果と検証結果を履歴付きMarkdownレポートに保存し、日次検証の結果は [reports ブランチ](https://github.com/takaodan/llm-watch/blob/reports/reports/README.md) に公開します。
 
+## 自動検証レポート（最新から3件）
+
 <!-- verification-sample:start -->
 
-## レポート3件　New　2026-12-21 10:30:53（JST）
+<p align="right">2026-12-21 10:30:53（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| [\[Perf\]\[Model\] Limit workspace for BF16 FlashInfer CUTLASS experts](https://github.com/vllm-project/vllm/pull/75967) | FlashInfer CUTLASS BF16 expertsのワークスペースをcutlass_moe_chunk_sizeでチャンク分割制限可能にし、CPU重みオフロード時の残差融合維持、GDPプリフィル分割計画再利用、SDSA等長クエリ計算の簡略化を行うvLLM PR（ope… | 🔵 要検討 | 対象: vLLM（NVIDIA GPU / FlashInfer CUTLASS BF16 experts、CPU重みオフロード）。モデル固有項目は該当なし。評価環境・CUDA/精度/サービング条件は… |
-| [\[MM\] Support mm_device_do_normalize for HyperCLOVA X V2](https://github.com/vllm-project/vllm/pull/75973) | HyperCLOVA X V2（HCXVisionV2ForCausalLM）でデバイス側入力正規化（mm_device_do_normalize）をサポートするvLLM PR（open、未マージ）。 | 🔵 要検討 | 対象: vLLMマルチモーダル（HCXVisionV2ForCausalLM、120GB以上のGPUメモリ環境）。モデル固有項目は該当なし。 |
-| [\[KV Offload\] Support KVCR NIXL SSD Pooling G3 configuration](https://github.com/vllm-project/vllm/pull/75983) | KVCR二次ティアにNIXL SSD Pooling（ssd_pooling_g3）をG3バックエンドとして追加し、ローカルDPランクごとのストレージターゲット選択をサポートするvLLM PR（open、未マージ）。 | 🔵 要検討 | 対象: vLLM KV Offload（KVCR、NIXL SSD Pooling、Python 3.12.3、vLLM 3553aaeae0eb7f8f1ba2a02f1c9cd99156baee6… |
+| New [\[Perf\]\[Model\] Limit workspace for BF16 FlashInfer CUTLASS experts](https://github.com/vllm-project/vllm/pull/75967) | FlashInfer CUTLASS BF16 expertsのワークスペースをcutlass_moe_chunk_sizeでチャンク分割制限可能にし、CPU重みオフロード時の残差融合維持、GDPプリフィル分割計画再利用、SDSA等長クエリ計算の簡略化を行うvLLM PR（ope… | 🔵 要検討 | 対象: vLLM（NVIDIA GPU / FlashInfer CUTLASS BF16 experts、CPU重みオフロード）。モデル固有項目は該当なし。評価環境・CUDA/精度/サービング条件は… |
+| New [\[MM\] Support mm_device_do_normalize for HyperCLOVA X V2](https://github.com/vllm-project/vllm/pull/75973) | HyperCLOVA X V2（HCXVisionV2ForCausalLM）でデバイス側入力正規化（mm_device_do_normalize）をサポートするvLLM PR（open、未マージ）。 | 🔵 要検討 | 対象: vLLMマルチモーダル（HCXVisionV2ForCausalLM、120GB以上のGPUメモリ環境）。モデル固有項目は該当なし。 |
+| New [\[KV Offload\] Support KVCR NIXL SSD Pooling G3 configuration](https://github.com/vllm-project/vllm/pull/75983) | KVCR二次ティアにNIXL SSD Pooling（ssd_pooling_g3）をG3バックエンドとして追加し、ローカルDPランクごとのストレージターゲット選択をサポートするvLLM PR（open、未マージ）。 | 🔵 要検討 | 対象: vLLM KV Offload（KVCR、NIXL SSD Pooling、Python 3.12.3、vLLM 3553aaeae0eb7f8f1ba2a02f1c9cd99156baee6… |
 
 <!-- verification-sample:end -->
 

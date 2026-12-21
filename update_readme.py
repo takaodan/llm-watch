@@ -40,11 +40,11 @@ def sample_rows(report):
                     break
             if len(rows) < 4:
                 raise ValueError('検証サマリーにサンプル用の項目が3件ありません')
-            table = '\n'.join(rows[:5]).replace('| 🆕 NEW [', '| [')
+            table = '\n'.join(rows[:5]).replace('| 🆕 NEW [', '| New [')
             stamp = re.search(r'^\| (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \|', report, re.M)
             if not stamp:
                 return table
-            return f'## レポート{min(3, len(rows)-2)}件　New　{stamp[1]}（JST）\n\n{table}'
+            return f'<p align="right">{stamp[1]}（JST）</p>\n\n{table}'
     raise ValueError('検証サマリーに「新着」「判定」テーブルがありません')
 
 
