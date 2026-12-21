@@ -6,12 +6,11 @@ from update_readme import START, END, render, sample_rows
 class UpdateReadme(unittest.TestCase):
     def test_dated_sample(self):
         report = '| 2026-12-21 10:30:53 | 根拠 | 入力 |\n| 新着 | 判定 |\n| --- | --- |\n'
-        report += '| 🆕 NEW [記事](https://example.com) | 保留 |\n' * 5
+        report += '| New [記事](https://example.com) | 保留 |\n' * 5
         sample = sample_rows(report)
         self.assertTrue(sample.startswith('<p align="right">Updated 2026-12-21 10:30:53（JST）</p>\n\n| 新着'))
         self.assertEqual(sample.count('2026-12-21'), 1)
         self.assertEqual(sample.count('| New [記事]'), 3)
-        self.assertNotIn('🆕 NEW', sample)
 
     def test_preserves_manual_content_and_relocates_links(self):
         before = '# 手動タイトル\n\nユーザーの概要\n\n' + START

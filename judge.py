@@ -172,7 +172,7 @@ def render_reports(result, items, run_id, now):
         status = ICONS[c['decision']] + ' ' + c['decision']
         if c['verification_status'] == 'failed':
             status += '（検証不能）'
-        summary.append(f"| 🆕 NEW [{md(it['title'])}]({safe_url(it['url'])}) | {brief(c['change'], 140)} | {status} | {brief(c['environment'], 100)} |")
+        summary.append(f"| New [{md(it['title'])}]({safe_url(it['url'])}) | {brief(c['change'], 140)} | {status} | {brief(c['environment'], 100)} |")
     summary += ['', '> [!NOTE]', '> 投稿者の測定・独立再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。', '',
                 f'**[詳細レポート](judgments/{run_id}/README.md)**', '']
     for c in candidates:
@@ -181,7 +181,7 @@ def render_reports(result, items, run_id, now):
     detail = ['# 検証レポート', '', f'**更新：{now:%Y-%m-%d %H:%M:%S} JST**', '', '[最新の検証](../../README.md)', '']
     for c in candidates:
         it = index[c['id']]
-        detail += [f"## 🆕 NEW · {md(it['title'])}", '', f"**{ICONS[c['decision']]} {c['decision']}** · {'検証完了' if c['verification_status'] == 'complete' else '検証不能'}", '',
+        detail += [f"## New · {md(it['title'])}", '', f"**{ICONS[c['decision']]} {c['decision']}** · {'検証完了' if c['verification_status'] == 'complete' else '検証不能'}", '',
                    '### A. 更新内容と判定', '', prose(c['change']), '', '**判定理由：** ' + prose(c['reason']), '',
                    '**評価環境：** ' + prose(c['environment']), '', '### B. 性能報告と再現状況', '']
         detail += ['- ' + prose(x) for x in c['claims']] or ['未確認']
