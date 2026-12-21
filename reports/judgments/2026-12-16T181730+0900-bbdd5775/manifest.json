@@ -1,0 +1,14 @@
+{
+  "run_id": "2026-12-16T181730+0900-bbdd5775",
+  "status": "complete",
+  "backend": "agy",
+  "started_at": "2026-12-16T18:17:30.473055+09:00",
+  "candidate_ids": [
+    "hf:microsoft|microsoft/Sico-GUI-2B",
+    "hf:allenai|allenai/vernier",
+    "hf:allenai|allenai/Molmo3-4B"
+  ],
+  "evidence_checked_at": "2026-12-16T18:21:19+09:00",
+  "presentation_updated_at": "2026-12-16T18:22:36.734628+09:00",
+  "input_sha256": "10f99311aa3682220cc08a3e4e27c04a6d279e466c985b63a0cbc1d5231ba516"
+}

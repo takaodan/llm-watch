@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-12-21T103001+0900-0a13532e",
+  "status": "complete",
+  "backend": "agy",
+  "started_at": "2026-12-21T10:30:01.431131+09:00",
+  "candidate_ids": [
+    "pr:vllm-project/vllm|75967",
+    "pr:vllm-project/vllm|75973",
+    "pr:vllm-project/vllm|75983",
+    "pr:vllm-project/vllm|75993",
+    "pr:vllm-project/vllm|75999"
+  ],
+  "evidence_checked_at": "2026-12-21T10:30:28+09:00",
+  "model": "gemini-4-hydrogen-low",
+  "presentation_updated_at": "2026-12-21T10:30:53.941519+09:00",
+  "input_sha256": "161636d4b7725499304d1b6ef6520619ee0c2a78961f7e5105d5483a3d26b2a5"
+}

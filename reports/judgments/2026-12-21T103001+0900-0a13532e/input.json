@@ -1,0 +1,47 @@
+[
+  {
+    "key": "75967",
+    "title": "[Perf][Model] Limit workspace for BF16 FlashInfer CUTLASS experts",
+    "url": "https://github.com/vllm-project/vllm/pull/75967",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-20T11:10:53Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "75973",
+    "title": "[MM] Support mm_device_do_normalize for HyperCLOVA X V2",
+    "url": "https://github.com/vllm-project/vllm/pull/75973",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-20T11:23:31Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "75983",
+    "title": "[KV Offload] Support KVCR NIXL SSD Pooling G3 configuration",
+    "url": "https://github.com/vllm-project/vllm/pull/75983",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-20T12:52:44Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "75993",
+    "title": "[Bugfix][Model Loader] Seed dummy weights by parameter name and global expert ID",
+    "url": "https://github.com/vllm-project/vllm/pull/75993",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-20T14:25:09Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "75999",
+    "title": "[Attention] Support nvfp4_4over6 KV cache on FlashInfer FA2 path",
+    "url": "https://github.com/vllm-project/vllm/pull/75999",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-20T14:33:10Z",
+    "fetched": "2026-12-20T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  }
+]

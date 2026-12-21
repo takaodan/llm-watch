@@ -1,0 +1,30 @@
+{
+  "run_id": "2026-12-06T122252+0900-e0a066f4",
+  "status": "complete",
+  "started_at": "2026-12-06T12:22:52.753085+09:00",
+  "candidate_ids": [
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13023",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13019",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13018",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13017",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13016",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13015",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13014",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13013",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13012",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13011",
+    "pr:ggml-org/llama.cpp|33844",
+    "pr:ggml-org/llama.cpp|33830",
+    "pr:ggml-org/llama.cpp|33825",
+    "pr:ggml-org/llama.cpp|33811",
+    "rel:vllm-project/vllm|tag:github.com,2008:Repository/599547518/v0.35.0rc1",
+    "pr:vllm-project/vllm|72121",
+    "pr:vllm-project/vllm|72119",
+    "pr:vllm-project/vllm|72114",
+    "pr:vllm-project/vllm|72110",
+    "rel:ollama/ollama|tag:github.com,2008:Repository/658928958/v0.40.22-rc0"
+  ],
+  "evidence_checked_at": "2026-12-06T03:25:13+00:00",
+  "presentation_updated_at": "2026-12-06T12:31:43.103273+09:00",
+  "input_sha256": "7e6df12c4ae5403818745ec04b8f9df6bd8a598549b107321b521f4c77228eb8"
+}

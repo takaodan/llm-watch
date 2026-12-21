@@ -1,0 +1,145 @@
+{
+  "candidates": [
+    {
+      "change": "FlashInfer CUTLASS BF16 expertsのワークスペースをcutlass_moe_chunk_sizeでチャンク分割制限可能にし、CPU重みオフロード時の残差融合維持、GDPプリフィル分割計画再利用、SDSA等長クエリ計算の簡略化を行うvLLM PR（open、未マージ）。",
+      "claims": [
+        "[投稿者の主張] Ruffおよびtyはパスし、CUDA・精度・サービング結果はpending（https://github.com/vllm-project/vllm/pull/75967）。",
+        "[独立再現] 未確認（独立ソースによる再現報告なし）。"
+      ],
+      "decision": "要検討",
+      "environment": "対象: vLLM（NVIDIA GPU / FlashInfer CUTLASS BF16 experts、CPU重みオフロード）。モデル固有項目は該当なし。評価環境・CUDA/精度/サービング条件は未確認。",
+      "id": "pr:vllm-project/vllm|75967",
+      "negative": [
+        "未マージ（open）であり、結合変更に対するCUDA・精度・サービング結果が未完了（pending）。"
+      ],
+      "next_action": "PR #75967のCUDA・精度・サービング結果の追記およびマージ可否・収録リリースを確認する。",
+      "reason": "[事実] PR #75967はopenかつ未マージであり、Ruffとtyはパスしたものの結合変更に対するCUDA・精度・サービング結果はpendingと記載されている（https://github.com/vllm-project/vllm/pull/75967）。[推論] KVキャッシュ向けGPUメモリ確保やオフロード時の融合維持により性能・メモリ効率の改善が見込まれるため、マージおよびCUDA/精度結果の公開を待って追加検討する価値がある。",
+      "sources": [
+        {
+          "checked_at": "2026-12-21T10:30:28+09:00",
+          "finding": "PR状態はopen（未マージ）。MoEワークスペース制限、重みオフロード時の残差融合維持、GDP/SDSA簡略化の変更内容と、Ruff/ty通過・CUDA/精度/サービング結果pendingの記載を確認。",
+          "url": "https://github.com/vllm-project/vllm/pull/75967"
+        }
+      ],
+      "unknowns": [
+        "CUDA実行結果・精度評価・サービングベンチマーク値",
+        "収録リリースバージョン",
+        "第三者による独立再現の有無"
+      ],
+      "verification_status": "complete"
+    },
+    {
+      "change": "HyperCLOVA X V2（HCXVisionV2ForCausalLM）でデバイス側入力正規化（mm_device_do_normalize）をサポートするvLLM PR（open、未マージ）。",
+      "claims": [
+        "[投稿者の主張] LLaVA-Bench 60画像に対するvqa_ppl_testでmm_device_do_normalize=True/FalseともにvLLM PPL 13.032313、HF PPL 13.042192、相対差-0.0757%（https://github.com/vllm-project/vllm/pull/75973）。",
+        "[独立再現] 未確認（独立ソースによる再現報告なし）。"
+      ],
+      "decision": "要検討",
+      "environment": "対象: vLLMマルチモーダル（HCXVisionV2ForCausalLM、120GB以上のGPUメモリ環境）。モデル固有項目は該当なし。",
+      "id": "pr:vllm-project/vllm|75973",
+      "negative": [
+        "未マージ（open）。"
+      ],
+      "next_action": "PR #75973のマージおよび収録リリースを確認する。",
+      "reason": "[事実] PR #75973はopenかつ未マージであり、120GB以上のGPUメモリ環境でのvqa_ppl_test（LLaVA-Bench 60画像）でmm_device_do_normalizeがTrue/FalseともにvLLM PPL 13.032313、HF PPL 13.042192（相対差 -0.0757%）で一致したと報告されている（https://github.com/vllm-project/vllm/pull/75973）。[推論] マルチモーダル前処理のデバイス側オフロード対応として有効性が示されており、マージ状況を確認する価値がある。",
+      "sources": [
+        {
+          "checked_at": "2026-12-21T10:30:28+09:00",
+          "finding": "PR状態はopen（未マージ）。HCXVisionV2ForCausalLMへのmm_device_do_normalize対応と、120GB以上のGPU環境でのvqa_ppl_test結果（vLLM PPL 13.032313、HF PPL 13.042192）を確認。",
+          "url": "https://github.com/vllm-project/vllm/pull/75973"
+        }
+      ],
+      "unknowns": [
+        "収録リリースバージョン",
+        "第三者による独立再現の有無"
+      ],
+      "verification_status": "complete"
+    },
+    {
+      "change": "KVCR二次ティアにNIXL SSD Pooling（ssd_pooling_g3）をG3バックエンドとして追加し、ローカルDPランクごとのストレージターゲット選択をサポートするvLLM PR（open、未マージ）。",
+      "claims": [
+        "[投稿者の主張] フォーカスされたティアスイートで64 passed, 16 warnings in 0.08s。vLLM/KVCR/Dynamo/SSD Poolingでのサービングベンチマーク成功を確認済み（コマンドと生出力はpending）（https://github.com/vllm-project/vllm/pull/75983）。",
+        "[独立再現] 未確認（独立ソースによる再現報告なし）。"
+      ],
+      "decision": "要検討",
+      "environment": "対象: vLLM KV Offload（KVCR、NIXL SSD Pooling、Python 3.12.3、vLLM 3553aaeae0eb7f8f1ba2a02f1c9cd99156baee68、KVCR 4569fbfd）。モデル固有項目は該当なし。",
+      "id": "pr:vllm-project/vllm|75983",
+      "negative": [
+        "未マージ（open）であり、サービングベンチマークのコマンドと生出力がpending。",
+        "別環境のB200セットアップでの初期実行時にローカルSSDエラーおよびNOT_FOUNDによるピア読み取りストールが発生したとの報告あり（https://github.com/vllm-project/vllm/pull/75983）。"
+      ],
+      "next_action": "PR #75983のベンチマーク詳細の公開、B200等での不具合解消状況、およびマージ可否を確認する。",
+      "reason": "[事実] PR #75983はopenかつ未マージで、KVCR commit 4569fbfd・Python 3.12.3環境でティアテスト64件がパスし、サービングベンチマーク成功が報告されているがコマンドと生出力はpendingである（https://github.com/vllm-project/vllm/pull/75983）。[推論] KVオフロードのSSD Pooling G3対応として機能拡張の価値がある一方、B200環境での初期エラー報告もあるためベンチマーク詳細と安定性を確認する必要がある。",
+      "sources": [
+        {
+          "checked_at": "2026-12-21T10:30:28+09:00",
+          "finding": "PR状態はopen（未マージ）。ssd_pooling_g3追加内容、ティアテスト64件パス、サービングベンチマークpendingおよびB200での初期エラー報告を確認。",
+          "url": "https://github.com/vllm-project/vllm/pull/75983"
+        }
+      ],
+      "unknowns": [
+        "サービングベンチマークのコマンド・条件・生出力",
+        "収録リリースバージョン",
+        "第三者による独立再現の有無"
+      ],
+      "verification_status": "complete"
+    },
+    {
+      "change": "DummyModelLoaderでダミー重みのシードをパラメータのフルパス名とグローバルエキスパートIDから生成するように修正するvLLM PR（open、未マージ、Fixes #75939）。",
+      "claims": [
+        "[投稿者の主張] blake2bでパラメータフルパス名から64bitシードを導出し、グローバルエキスパートIDでスライスをシードすることでEP構成での重複を解消（https://github.com/vllm-project/vllm/pull/75993）。",
+        "[独立再現] 未確認（独立ソースによる再現報告なし）。"
+      ],
+      "decision": "要検討",
+      "environment": "対象: vLLM Model Loader（DummyModelLoader、MoE / Expert Parallel構成）。モデル固有項目は該当なし。テスト・ベンチマーク環境は未確認。",
+      "id": "pr:vllm-project/vllm|75993",
+      "negative": [
+        "未マージ（open）。"
+      ],
+      "next_action": "PR #75993のテスト結果、マージ状況および収録リリースを確認する。",
+      "reason": "[事実] PR #75993はopenかつ未マージであり、従来の固定シード1234による同形状レイヤーやEP構成での重み重複を解消する修正内容が記載されている（https://github.com/vllm-project/vllm/pull/75993）。[推論] MoE/EP構成におけるダミー重みローダーの再現性・一意性に関する明確なバグ修正であり、マージ状況を確認する価値がある。",
+      "sources": [
+        {
+          "checked_at": "2026-12-21T10:30:28+09:00",
+          "finding": "PR状態はopen（未マージ）。Issue #75939対応としてDummyModelLoaderのシード生成をフルパス名・グローバルエキスパートIDベースに変更する内容を確認。",
+          "url": "https://github.com/vllm-project/vllm/pull/75993"
+        }
+      ],
+      "unknowns": [
+        "テスト実行結果と評価環境",
+        "収録リリースバージョン",
+        "第三者による独立再現の有無"
+      ],
+      "verification_status": "complete"
+    },
+    {
+      "change": "FlashInfer FA2パス（SM80、SM90、SM120）でnvfp4_4over6 KVキャッシュをサポートするvLLM PR（open、未マージ）。",
+      "claims": [
+        "[投稿者の主張] pytest tests/v1/attention/test_backend_per_kind.py -k kv_cache_dtype_recipeが4件パス。A100 80GB上でnvfp4_4over6とnvfp4で異なる量子化出力バイト列（16169 / 73728 bytes, 21.93%）を確認（https://github.com/vllm-project/vllm/pull/75999）。",
+        "[独立再現] 未確認（独立ソースによる再現報告なし）。"
+      ],
+      "decision": "要検討",
+      "environment": "対象: vLLM Attention（FlashInfer FA2パス、SM80/SM90/SM120、FlashInfer 0.7.7、A100 80GBで動作確認）。モデル固有項目は該当なし。",
+      "id": "pr:vllm-project/vllm|75999",
+      "negative": [
+        "未マージ（open）。"
+      ],
+      "next_action": "PR #75999のマージ状況および収録リリースを確認する。",
+      "reason": "[事実] PR #75999はopenかつ未マージであり、pytest 4件のパスとA100 80GB上でのsupports_kv_cache_dtype(\"nvfp4_4over6\")=Trueおよびnvfp4との量子化出力差分（16169 / 73728 bytes, 21.93%）が報告されている（https://github.com/vllm-project/vllm/pull/75999）。[推論] SM80/SM90/SM120向けKVキャッシュ量子化形式のサポート拡大として具体的な動作確認があり、マージ状況を確認する価値がある。",
+      "sources": [
+        {
+          "checked_at": "2026-12-21T10:30:28+09:00",
+          "finding": "PR状態はopen（未マージ）。FlashInfer FA2パスでのnvfp4_4over6 KVキャッシュ対応と、pytest 4件パス・A100 80GBでの動作確認結果を確認。",
+          "url": "https://github.com/vllm-project/vllm/pull/75999"
+        }
+      ],
+      "unknowns": [
+        "実モデルでの精度・スループット評価結果",
+        "収録リリースバージョン",
+        "第三者による独立再現の有無"
+      ],
+      "verification_status": "complete"
+    }
+  ],
+  "summary": "vLLMの未マージPR 5件を一次ソースで確認し、いずれも性能・機能・不具合修正の観点から要検討と判定しました。独立再現はいずれも未確認です。"
+}

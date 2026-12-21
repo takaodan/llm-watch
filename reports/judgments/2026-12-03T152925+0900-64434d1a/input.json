@@ -1,0 +1,155 @@
+[
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b12949",
+    "title": "b12949: jinja: use bitmask for input marking (#33553)",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12949",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-02T17:46:17Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b12940",
+    "title": "b12940",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12940",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-02T13:22:50Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b12939",
+    "title": "b12939",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12939",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-03T02:57:50Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b12938",
+    "title": "b12938",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b12938",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-03T02:43:24Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "33583",
+    "title": "TreeFlash Support",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/33583",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-03T05:57:53Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  },
+  {
+    "key": "33579",
+    "title": "openvino: CI fixes, add Q2_0 support, improve NPU support",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/33579",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-03T04:33:20Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  },
+  {
+    "key": "71484",
+    "title": "[MM] Support encoder CUDA graph for DiffusionGemma",
+    "url": "https://github.com/vllm-project/vllm/pull/71484",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-03T04:33:30Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "71479",
+    "title": "[Model] Add native StartLux decisions with images, video, and wide choices",
+    "url": "https://github.com/vllm-project/vllm/pull/71479",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-03T03:54:15Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "71472",
+    "title": "[MoE] Fuse tanh-GELU/SiLU activation with per-token FP8 quantize in the FP8 experts (1.03x)",
+    "url": "https://github.com/vllm-project/vllm/pull/71472",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-03T03:21:41Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "71471",
+    "title": "[RL][Model Loader] Direct reload of online quantization by default",
+    "url": "https://github.com/vllm-project/vllm/pull/71471",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-03T03:17:51Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "71468",
+    "title": "[Bugfix][Model] GLM-5-Next: implement compute_logits_local for batch-sharded sampling",
+    "url": "https://github.com/vllm-project/vllm/pull/71468",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-03T03:07:45Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "71463",
+    "title": "[Bugfix][Kernel] Prevent int32 overflow in per_token_group_quant_8bit_kernel",
+    "url": "https://github.com/vllm-project/vllm/pull/71463",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-03T02:52:48Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "20115",
+    "title": "app/ui: do not send model search queries upstream when cloud is disabled",
+    "url": "https://github.com/ollama/ollama/pull/20115",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-03T05:35:08Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "20113",
+    "title": "server: keep models with unreadable configs in the list",
+    "url": "https://github.com/ollama/ollama/pull/20113",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-03T02:19:13Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "http://arxiv.org/abs/2612.04106v1",
+    "title": "Multi-Task Post-Training of Small Language Models for Industrial Job-Person Matching: From SFT Cold-Start to Reinforcement Learning",
+    "url": "http://arxiv.org/abs/2612.04106v1",
+    "kind": "arXiv",
+    "event_time": "2026-12-02T16:24:56Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "arxiv"
+  },
+  {
+    "key": "http://arxiv.org/abs/2612.03629v1",
+    "title": "Counter with peace! Persona-guided Discrete Stochastic Processes for Conditioned Counterspeech Generation",
+    "url": "http://arxiv.org/abs/2612.03629v1",
+    "kind": "arXiv",
+    "event_time": "2026-12-02T11:12:35Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "arxiv"
+  },
+  {
+    "key": "http://arxiv.org/abs/2612.01130v2",
+    "title": "Benchmarking Small Language Models for Legal Retrieval-Augmented Generation: Structural Validity, Citation Compliance, and Inference Efficiency",
+    "url": "http://arxiv.org/abs/2612.01130v2",
+    "kind": "arXiv",
+    "event_time": "2026-12-01T06:57:58Z",
+    "fetched": "2026-12-03T06:27:28+00:00",
+    "source": "arxiv"
+  }
+]
