@@ -213,6 +213,49 @@ class Judge(unittest.TestCase):
             self.assertEqual(judge.resolve_backend(None, cfg), 'gemini')
             self.assertEqual(judge.resolve_model('gemini', None, cfg), 'gemini-2.5-pro')
 
+    def test_since_hours_and_newest_first_filter_pending_items(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); self.setup_base(base)
+            old_it = dict(ITEM, key='old', fetched='2026-12-10T00:00:00+00:00')
+            mid_it = dict(ITEM, key='mid', fetched='2026-12-17T01:00:00+00:00')
+            new_it = dict(ITEM, key='new', fetched='2026-12-17T06:00:00+00:00')
+            (base/'reports/items.jsonl').write_text(
+                '\n'.join(json.dumps(x) for x in (old_it, mid_it, new_it)) + '\n'
+            )
+            now = judge.datetime.fromisoformat('2026-12-17T08:00:00+00:00')
+            filtered = judge.pending_items(base/'reports/items.jsonl', {}, since_hours=24, newest_first=True, now=now)
+            self.assertEqual([it['key'] for it in filtered], ['new', 'mid'])
+
+    def test_consecutive_failures_auto_skip_after_limit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp); self.setup_base(base)
+            (base/'README.md').write_text(
+                '手動タイトル\n' + START + '\n旧結果\n' + END + '\n'
+                + SAMPLE_START + '\n旧サンプル\n' + SAMPLE_END + '\n手動説明'
+            )
+            items = [dict(ITEM, key=str(i), title=f'release-{i}', url=f'https://github.com/o/r/releases/{i}')
+                     for i in (1, 2, 3)]
+            (base/'reports/items.jsonl').write_text('\n'.join(json.dumps(it) for it in items) + '\n')
+
+            def partial_fail(command, **kwargs):
+                cands = [dict(result()['candidates'][0], id=judge.identity(items[0])),
+                         dict(result()['candidates'][0], id=judge.identity(items[1])),
+                         dict(result('failed')['candidates'][0], id=judge.identity(items[2]))]
+                payload = {'structured_output': {'summary': '検証結果', 'candidates': cands}}
+                return subprocess.CompletedProcess(command, 0, stdout=json.dumps(payload))
+
+            state_path = base/'state/reviewed.json'
+            state_path.write_text(json.dumps({
+                'reviewed': {},
+                'failed_counts': {judge.identity(items[2]): judge.MAX_CONSECUTIVE_FAILURES - 1}
+            }))
+            with patch('judge.subprocess.run', side_effect=partial_fail):
+                rc = judge.run(base, 'agy', backend='agy')
+            self.assertEqual(rc, 2)
+            state = json.loads(state_path.read_text())
+            self.assertIn(judge.identity(items[2]), state['reviewed'])
+            self.assertEqual(state['reviewed'][judge.identity(items[2])]['decision'], '自動スキップ(連続失敗)')
+
 
 if __name__ == '__main__':
     unittest.main()
