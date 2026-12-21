@@ -8,13 +8,13 @@ GitHub、Hugging Face、arXivから新着候補を収集し、検証CLI（Antigr
 
 <!-- verification-sample:start -->
 
-<p align="right">Updated 2026-12-21 13:31:17（JST）</p>
+<p align="right">Updated 2026-12-21 14:55:59（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [\[Model\] Enable EPLB for Mistral 5 with MTP](https://github.com/vllm-project/vllm/pull/76062) | Mistral 5 (Mistral5ForCausalLM) で --enable-eplb と MTP (Multi-Token Prediction) 投機的デコーディングの併用を有効化する修正 (open PR #76062)。 | 🔵 要検討 | GPU: single NVIDIA GB300 (SM103)、バックエンド: MARLIN (target MoE) / FlashInfer CuTe-DSL (MTP draft)、モデル: … |
-| New [llama : support recurrent state cache quantization (-cts) for Nemotron-H / Nemotron-H-MoE](https://github.com/ggml-org/llama.cpp/pull/35344) | Nemotron-H / Nemotron-H-MoE (Mamba-2ハイブリッド) 向けに再帰状態キャッシュ量子化 (-cts f16 / q8_0) をサポートする修正 (open PR #35344)。 | 🟢 要実測 | GPU: RTX 5090 32GB (sm_120, CUDA 12.8)、設定: -ngl 99、モデル: Nemotron-Labs-Cascade-3-30B-A3B Q4_K_M / Mus… |
-| New [b13549](https://github.com/ggml-org/llama.cpp/releases/tag/b13549) | llama.cpp リリース b13549: GPT-NeoXのデフォルト活性化関数をGELU_ERFに変更し、hidden activationメタデータの保存・読み込みに対応 (#33441)。 | 🔵 要検討 | llama.cpp リリース b13549 (CPU/GPU各プラットフォーム向けバイナリ提供) |
+| New [b13552](https://github.com/ggml-org/llama.cpp/releases/tag/b13552) | \[事実\] PR #34965「hexagon: utilize a ggml toolchain manifest」を収録した ggml-org/llama.cpp プレリリース（b13552、2026-12-20T20:14:44Z公開）。Hexagon SDKおよびAndro… | 🔵 要検討 | Android release build/install、共有manifestチェック、HTP ADD correctness 31/31 filtered cases against CPU（PR… |
+| New [b13554](https://github.com/ggml-org/llama.cpp/releases/tag/b13554) | \[事実\] PR #30184「opencl: fuse the residual add into the following rms_norm * w」を収録した ggml-org/llama.cpp プレリリース（b13554、2026-12-20T20:33:01Z公開）。… | 🟢 要実測 | Adreno 840（llama-bench -fa 1 -p 0 -n 128 -r 2、tg t/s、master a96a04da02 比較、3 interleaved rounds min/m… |
+| New [b13555](https://github.com/ggml-org/llama.cpp/releases/tag/b13555) | \[事実\] PR #30555「opencl: treat Adreno 850 with an unparsed compiler version as E17」を収録した ggml-org/llama.cpp プレリリース（b13555、2026-12-20T20:51:28Z… | 🔵 要検討 | OpenCLバックエンド、新しいAdreno 850ドライバ（OpenCL 3.0 QUALCOMM build: 900.0 Compiler 7327125/3）。 |
 
 <!-- verification-sample:end -->
 
@@ -147,7 +147,7 @@ Git の fetch と push は各120秒でタイムアウトします。リモート
 
 | 表示更新（JST） | 根拠確認（JST） | 入力の検知（JST） |
 | --- | --- | --- |
-| 2026-12-21 13:31:17 | 2026-12-21T13:31:00+09:00 | 2026-12-21T12:00:01+09:00 |
+| 2026-12-21 14:55:59 | 2026-12-21T14:55:10+09:00 | 2026-12-21T12:00:01+09:00 |
 
 検証完了 5件 ／ 検証不能 0件。検証不能の候補は次回再試行します。
 
@@ -155,26 +155,26 @@ Git の fetch と push は各120秒でタイムアウトします。リモート
 | :---: | :---: | :---: | :---: |
 | 3件 | 2件 | 0件 | 0件 |
 
-vLLM PR #76062、llama.cpp PR #35344、およびllama.cppリリース b13549〜b13551 の計5件を一次ソースに基づき検証した。PR 2件はいずれもopen状態であり、Mistral 5のEPLB+MTP対応 (#76062) は要検討、Nemotron-H系の状態キャッシュ量子化 (#35344) とCUDA MMQでのIQ2_S再量子化 (b13551) は実測による性能・メモリ影響の確認が推奨されるため要実測と判定した。b13549およびb13550は互換性・カーネル整理の観点で要検討とした。
+ggml-org/llama.cpp のプレリリース5件（b13552、b13554、b13555、b13556、b13557）を一次ソース（GitHub Releases API および PR API）で確認した。いずれも Snapdragon / Hexagon / OpenCL (Adreno) 関連の変更で、b13554（add+rms_norm融合）と b13557（GDNチャンク化prefill・recurrent cache融合・mamba2 ssm_scan row fold）は要実測、b13552（Hexagon toolchain manifest）、b13555（Adreno 850未解析コンパイラバージョンのE17扱い修正）、b13556（Q4_0 bin-kernel重み復元の32-bit transpose修正）は要検討と判定した。
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [\[Model\] Enable EPLB for Mistral 5 with MTP](https://github.com/vllm-project/vllm/pull/76062) | Mistral 5 (Mistral5ForCausalLM) で --enable-eplb と MTP (Multi-Token Prediction) 投機的デコーディングの併用を有効化する修正 (open PR #76062)。 | 🔵 要検討 | GPU: single NVIDIA GB300 (SM103)、バックエンド: MARLIN (target MoE) / FlashInfer CuTe-DSL (MTP draft)、モデル: … |
-| New [llama : support recurrent state cache quantization (-cts) for Nemotron-H / Nemotron-H-MoE](https://github.com/ggml-org/llama.cpp/pull/35344) | Nemotron-H / Nemotron-H-MoE (Mamba-2ハイブリッド) 向けに再帰状態キャッシュ量子化 (-cts f16 / q8_0) をサポートする修正 (open PR #35344)。 | 🟢 要実測 | GPU: RTX 5090 32GB (sm_120, CUDA 12.8)、設定: -ngl 99、モデル: Nemotron-Labs-Cascade-3-30B-A3B Q4_K_M / Mus… |
-| New [b13549](https://github.com/ggml-org/llama.cpp/releases/tag/b13549) | llama.cpp リリース b13549: GPT-NeoXのデフォルト活性化関数をGELU_ERFに変更し、hidden activationメタデータの保存・読み込みに対応 (#33441)。 | 🔵 要検討 | llama.cpp リリース b13549 (CPU/GPU各プラットフォーム向けバイナリ提供) |
-| New [b13550](https://github.com/ggml-org/llama.cpp/releases/tag/b13550) | llama.cpp リリース b13550: ggml-cuda の MMVQ カーネル起動の簡素化 (#35142)。 | 🔵 要検討 | llama.cpp リリース b13550 (CUDAバックエンド) |
-| New [b13551](https://github.com/ggml-org/llama.cpp/releases/tag/b13551) | llama.cpp リリース b13551: CUDA MMQ MMAパス向けにロード時に IQ2_S を Q8_0 へ再量子化する機能を追加 (#35307)。 | 🟢 要実測 | llama.cpp リリース b13551 (CUDAバックエンド、MMQ MMAパス) |
+| New [b13552](https://github.com/ggml-org/llama.cpp/releases/tag/b13552) | \[事実\] PR #34965「hexagon: utilize a ggml toolchain manifest」を収録した ggml-org/llama.cpp プレリリース（b13552、2026-12-20T20:14:44Z公開）。Hexagon SDKおよびAndro… | 🔵 要検討 | Android release build/install、共有manifestチェック、HTP ADD correctness 31/31 filtered cases against CPU（PR… |
+| New [b13554](https://github.com/ggml-org/llama.cpp/releases/tag/b13554) | \[事実\] PR #30184「opencl: fuse the residual add into the following rms_norm * w」を収録した ggml-org/llama.cpp プレリリース（b13554、2026-12-20T20:33:01Z公開）。… | 🟢 要実測 | Adreno 840（llama-bench -fa 1 -p 0 -n 128 -r 2、tg t/s、master a96a04da02 比較、3 interleaved rounds min/m… |
+| New [b13555](https://github.com/ggml-org/llama.cpp/releases/tag/b13555) | \[事実\] PR #30555「opencl: treat Adreno 850 with an unparsed compiler version as E17」を収録した ggml-org/llama.cpp プレリリース（b13555、2026-12-20T20:51:28Z… | 🔵 要検討 | OpenCLバックエンド、新しいAdreno 850ドライバ（OpenCL 3.0 QUALCOMM build: 900.0 Compiler 7327125/3）。 |
+| New [b13556](https://github.com/ggml-org/llama.cpp/releases/tag/b13556) | \[事実\] PR #35298「opencl : use 32-bit transpose when restoring Q4_0 bin-kernel weights」を収録した ggml-org/llama.cpp プレリリース（b13556、2026-12-20T21:11:… | 🔵 要検討 | OpenCL (Adreno) バックエンド、test-backend-ops の MUL_MAT 2ケース（master 80d05b1e6 と比較）。 |
+| New [b13557](https://github.com/ggml-org/llama.cpp/releases/tag/b13557) | \[事実\] PR #30183「opencl: gated delta net chunked prefill and recurrent-cache fusions, mamba2 ssm_scan row fold」を収録した ggml-org/llama.cpp プレリリース… | 🟢 要実測 | OpenCLバックエンド（チャンク化prefillのデフォルト有効対象は X2-90 および Adreno 850 を除く A8x）。 |
 
 > [!NOTE]
 > 投稿者の測定・独立再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。
 
-**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-21T133039+0900-5ef4ff2a/README.md)**
+**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-21T145444+0900-c3d3700e/README.md)**
 
-- **\[Model\] Enable EPLB for Mistral 5 with MTP：** 未確認 — 第三者による独立再現の有無は未確認。／マルチランク分散環境 (TP &gt; 1 / DP &gt; 1) での実測性能は未確認。
-- **llama : support recurrent state cache quantization (-cts) for Nemotron-H / Nemotron-H-MoE：** 未確認 — 第三者による独立再現の有無は未確認。／CPUバックエンドでの -cts 実行時の性能変化は未確認。
-- **b13549：** 未確認 — 推論性能や精度への具体的な数値影響はリリースノートに記載がなく未確認。
-- **b13550：** 未確認 — カーネル起動簡素化による具体的な速度変化はリリースノートに記載がなく未確認。
-- **b13551：** 未確認 — IQ2_S の Q8_0 再量子化による具体的な速度向上幅やVRAM増加量はリリースノートに記載がなく未確認。
+- **b13552：** 未確認 — 推論性能（tok/s、メモリ使用量）への影響は未記載。／Native Windows検証の最新完了状況の詳細。／独立再現の有無は未確認。
+- **b13554：** 未確認 — Adreno X2-90のtg128比較結果の完全な数値（取得範囲で一部省略）。／出力品質・精度検証の数値。／独立再現の有無は未確認。
+- **b13555：** 未確認 — 修正後の実機テスト結果および性能数値はPR本文に未記載。／独立再現の有無は未確認。
+- **b13556：** 未確認 — 取得範囲外の詳細テストログおよび対象Adreno世代の全範囲。／独立再現の有無は未確認。
+- **b13557：** 未確認 — 取得したPR本文の先頭範囲にはベンチマーク数値が含まれておらず、性能改善幅・精度検証結果は未確認。／独立再現の有無は未確認。
 
 <!-- verification-summary:end -->
 
