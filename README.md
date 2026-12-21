@@ -8,7 +8,7 @@ GitHub、Hugging Face、arXivから新着候補を収集し、検証CLI（Antigr
 
 <!-- verification-sample:start -->
 
-<p align="right">2026-12-21 10:30:53（JST）</p>
+<p align="right">Updated 2026-12-21 10:30:53（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |

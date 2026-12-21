@@ -44,7 +44,7 @@ def sample_rows(report):
             stamp = re.search(r'^\| (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \|', report, re.M)
             if not stamp:
                 return table
-            return f'<p align="right">{stamp[1]}（JST）</p>\n\n{table}'
+            return f'<p align="right">Updated {stamp[1]}（JST）</p>\n\n{table}'
     raise ValueError('検証サマリーに「新着」「判定」テーブルがありません')
 
 
