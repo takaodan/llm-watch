@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Copy the verification summary into the managed README section."""
+import argparse
 from pathlib import Path
 import os
 import posixpath
@@ -48,7 +49,7 @@ def sample_rows(report):
     raise ValueError('検証サマリーに「新着」「判定」テーブルがありません')
 
 
-def render(readme, report):
+def render(readme, report, published_links=False):
     start, end = section(readme)
     source_start, source_end = section(report)
     summary = report[source_start:source_end].strip()
@@ -63,9 +64,8 @@ def render(readme, report):
         if url.startswith(('#', '/')) or urlsplit(url).scheme:
             return match.group(0)
         path = posixpath.normpath('reports/' + url)
-        # Keep the published URL when regenerating an existing snapshot.
         published = f'{REPORTS_URL}/{path}'
-        if '](' + published + ')' in readme:
+        if published_links or '](' + published + ')' in readme:
             return '](' + published + ')'
         return '](' + path + ')'
 
@@ -88,16 +88,22 @@ def section_markers(text, start_marker, end_marker):
     return start, end
 
 
-def main():
-    target = BASE / 'README.md'
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--readme', type=Path, default=BASE / 'README.md')
+    parser.add_argument('--report', type=Path, default=BASE / 'reports/README.md')
+    parser.add_argument('--published-links', action='store_true')
+    args = parser.parse_args(argv)
+    target = args.readme
     original = target.read_text(encoding='utf-8')
-    updated = render(original, (BASE / 'reports/README.md').read_text(encoding='utf-8'))
+    updated = render(original, args.report.read_text(encoding='utf-8'),
+                     published_links=args.published_links)
     if updated == original:
         print('READMEの検証サマリーは最新です')
         return
     temporary = None
     try:
-        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=BASE,
+        with tempfile.NamedTemporaryFile(mode='w', encoding='utf-8', dir=target.parent,
                                          prefix='.readme-', delete=False) as f:
             temporary = Path(f.name)
             f.write(updated)

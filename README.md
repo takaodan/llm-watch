@@ -8,13 +8,13 @@ GitHub、Hugging Face、arXivから新着候補を収集し、検証CLI（Antigr
 
 <!-- verification-sample:start -->
 
-<p align="right">Updated 2026-12-21 10:30:53（JST）</p>
+<p align="right">Updated 2026-12-21 13:31:17（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [\[Perf\]\[Model\] Limit workspace for BF16 FlashInfer CUTLASS experts](https://github.com/vllm-project/vllm/pull/75967) | FlashInfer CUTLASS BF16 expertsのワークスペースをcutlass_moe_chunk_sizeでチャンク分割制限可能にし、CPU重みオフロード時の残差融合維持、GDPプリフィル分割計画再利用、SDSA等長クエリ計算の簡略化を行うvLLM PR（ope… | 🔵 要検討 | 対象: vLLM（NVIDIA GPU / FlashInfer CUTLASS BF16 experts、CPU重みオフロード）。モデル固有項目は該当なし。評価環境・CUDA/精度/サービング条件は… |
-| New [\[MM\] Support mm_device_do_normalize for HyperCLOVA X V2](https://github.com/vllm-project/vllm/pull/75973) | HyperCLOVA X V2（HCXVisionV2ForCausalLM）でデバイス側入力正規化（mm_device_do_normalize）をサポートするvLLM PR（open、未マージ）。 | 🔵 要検討 | 対象: vLLMマルチモーダル（HCXVisionV2ForCausalLM、120GB以上のGPUメモリ環境）。モデル固有項目は該当なし。 |
-| New [\[KV Offload\] Support KVCR NIXL SSD Pooling G3 configuration](https://github.com/vllm-project/vllm/pull/75983) | KVCR二次ティアにNIXL SSD Pooling（ssd_pooling_g3）をG3バックエンドとして追加し、ローカルDPランクごとのストレージターゲット選択をサポートするvLLM PR（open、未マージ）。 | 🔵 要検討 | 対象: vLLM KV Offload（KVCR、NIXL SSD Pooling、Python 3.12.3、vLLM 3553aaeae0eb7f8f1ba2a02f1c9cd99156baee6… |
+| New [\[Model\] Enable EPLB for Mistral 5 with MTP](https://github.com/vllm-project/vllm/pull/76062) | Mistral 5 (Mistral5ForCausalLM) で --enable-eplb と MTP (Multi-Token Prediction) 投機的デコーディングの併用を有効化する修正 (open PR #76062)。 | 🔵 要検討 | GPU: single NVIDIA GB300 (SM103)、バックエンド: MARLIN (target MoE) / FlashInfer CuTe-DSL (MTP draft)、モデル: … |
+| New [llama : support recurrent state cache quantization (-cts) for Nemotron-H / Nemotron-H-MoE](https://github.com/ggml-org/llama.cpp/pull/35344) | Nemotron-H / Nemotron-H-MoE (Mamba-2ハイブリッド) 向けに再帰状態キャッシュ量子化 (-cts f16 / q8_0) をサポートする修正 (open PR #35344)。 | 🟢 要実測 | GPU: RTX 5090 32GB (sm_120, CUDA 12.8)、設定: -ngl 99、モデル: Nemotron-Labs-Cascade-3-30B-A3B Q4_K_M / Mus… |
+| New [b13549](https://github.com/ggml-org/llama.cpp/releases/tag/b13549) | llama.cpp リリース b13549: GPT-NeoXのデフォルト活性化関数をGELU_ERFに変更し、hidden activationメタデータの保存・読み込みに対応 (#33441)。 | 🔵 要検討 | llama.cpp リリース b13549 (CPU/GPU各プラットフォーム向けバイナリ提供) |
 
 <!-- verification-sample:end -->
 
@@ -147,34 +147,34 @@ Git の fetch と push は各120秒でタイムアウトします。リモート
 
 | 表示更新（JST） | 根拠確認（JST） | 入力の検知（JST） |
 | --- | --- | --- |
-| 2026-12-21 10:30:53 | 2026-12-21T10:30:28+09:00 | 2026-12-21T00:00:01+09:00 |
+| 2026-12-21 13:31:17 | 2026-12-21T13:31:00+09:00 | 2026-12-21T12:00:01+09:00 |
 
 検証完了 5件 ／ 検証不能 0件。検証不能の候補は次回再試行します。
 
 | 要検討 | 要実測 | 保留 | 対象外 |
 | :---: | :---: | :---: | :---: |
-| 5件 | 0件 | 0件 | 0件 |
+| 3件 | 2件 | 0件 | 0件 |
 
-vLLMの未マージPR 5件を一次ソースで確認し、いずれも性能・機能・不具合修正の観点から要検討と判定しました。独立再現はいずれも未確認です。
+vLLM PR #76062、llama.cpp PR #35344、およびllama.cppリリース b13549〜b13551 の計5件を一次ソースに基づき検証した。PR 2件はいずれもopen状態であり、Mistral 5のEPLB+MTP対応 (#76062) は要検討、Nemotron-H系の状態キャッシュ量子化 (#35344) とCUDA MMQでのIQ2_S再量子化 (b13551) は実測による性能・メモリ影響の確認が推奨されるため要実測と判定した。b13549およびb13550は互換性・カーネル整理の観点で要検討とした。
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| 🆕 NEW [\[Perf\]\[Model\] Limit workspace for BF16 FlashInfer CUTLASS experts](https://github.com/vllm-project/vllm/pull/75967) | FlashInfer CUTLASS BF16 expertsのワークスペースをcutlass_moe_chunk_sizeでチャンク分割制限可能にし、CPU重みオフロード時の残差融合維持、GDPプリフィル分割計画再利用、SDSA等長クエリ計算の簡略化を行うvLLM PR（ope… | 🔵 要検討 | 対象: vLLM（NVIDIA GPU / FlashInfer CUTLASS BF16 experts、CPU重みオフロード）。モデル固有項目は該当なし。評価環境・CUDA/精度/サービング条件は… |
-| 🆕 NEW [\[MM\] Support mm_device_do_normalize for HyperCLOVA X V2](https://github.com/vllm-project/vllm/pull/75973) | HyperCLOVA X V2（HCXVisionV2ForCausalLM）でデバイス側入力正規化（mm_device_do_normalize）をサポートするvLLM PR（open、未マージ）。 | 🔵 要検討 | 対象: vLLMマルチモーダル（HCXVisionV2ForCausalLM、120GB以上のGPUメモリ環境）。モデル固有項目は該当なし。 |
-| 🆕 NEW [\[KV Offload\] Support KVCR NIXL SSD Pooling G3 configuration](https://github.com/vllm-project/vllm/pull/75983) | KVCR二次ティアにNIXL SSD Pooling（ssd_pooling_g3）をG3バックエンドとして追加し、ローカルDPランクごとのストレージターゲット選択をサポートするvLLM PR（open、未マージ）。 | 🔵 要検討 | 対象: vLLM KV Offload（KVCR、NIXL SSD Pooling、Python 3.12.3、vLLM 3553aaeae0eb7f8f1ba2a02f1c9cd99156baee6… |
-| 🆕 NEW [\[Bugfix\]\[Model Loader\] Seed dummy weights by parameter name and global expert ID](https://github.com/vllm-project/vllm/pull/75993) | DummyModelLoaderでダミー重みのシードをパラメータのフルパス名とグローバルエキスパートIDから生成するように修正するvLLM PR（open、未マージ、Fixes #75939）。 | 🔵 要検討 | 対象: vLLM Model Loader（DummyModelLoader、MoE / Expert Parallel構成）。モデル固有項目は該当なし。テスト・ベンチマーク環境は未確認。 |
-| 🆕 NEW [\[Attention\] Support nvfp4_4over6 KV cache on FlashInfer FA2 path](https://github.com/vllm-project/vllm/pull/75999) | FlashInfer FA2パス（SM80、SM90、SM120）でnvfp4_4over6 KVキャッシュをサポートするvLLM PR（open、未マージ）。 | 🔵 要検討 | 対象: vLLM Attention（FlashInfer FA2パス、SM80/SM90/SM120、FlashInfer 0.7.7、A100 80GBで動作確認）。モデル固有項目は該当なし。 |
+| New [\[Model\] Enable EPLB for Mistral 5 with MTP](https://github.com/vllm-project/vllm/pull/76062) | Mistral 5 (Mistral5ForCausalLM) で --enable-eplb と MTP (Multi-Token Prediction) 投機的デコーディングの併用を有効化する修正 (open PR #76062)。 | 🔵 要検討 | GPU: single NVIDIA GB300 (SM103)、バックエンド: MARLIN (target MoE) / FlashInfer CuTe-DSL (MTP draft)、モデル: … |
+| New [llama : support recurrent state cache quantization (-cts) for Nemotron-H / Nemotron-H-MoE](https://github.com/ggml-org/llama.cpp/pull/35344) | Nemotron-H / Nemotron-H-MoE (Mamba-2ハイブリッド) 向けに再帰状態キャッシュ量子化 (-cts f16 / q8_0) をサポートする修正 (open PR #35344)。 | 🟢 要実測 | GPU: RTX 5090 32GB (sm_120, CUDA 12.8)、設定: -ngl 99、モデル: Nemotron-Labs-Cascade-3-30B-A3B Q4_K_M / Mus… |
+| New [b13549](https://github.com/ggml-org/llama.cpp/releases/tag/b13549) | llama.cpp リリース b13549: GPT-NeoXのデフォルト活性化関数をGELU_ERFに変更し、hidden activationメタデータの保存・読み込みに対応 (#33441)。 | 🔵 要検討 | llama.cpp リリース b13549 (CPU/GPU各プラットフォーム向けバイナリ提供) |
+| New [b13550](https://github.com/ggml-org/llama.cpp/releases/tag/b13550) | llama.cpp リリース b13550: ggml-cuda の MMVQ カーネル起動の簡素化 (#35142)。 | 🔵 要検討 | llama.cpp リリース b13550 (CUDAバックエンド) |
+| New [b13551](https://github.com/ggml-org/llama.cpp/releases/tag/b13551) | llama.cpp リリース b13551: CUDA MMQ MMAパス向けにロード時に IQ2_S を Q8_0 へ再量子化する機能を追加 (#35307)。 | 🟢 要実測 | llama.cpp リリース b13551 (CUDAバックエンド、MMQ MMAパス) |
 
 > [!NOTE]
 > 投稿者の測定・独立再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。
 
-**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-21T103001+0900-0a13532e/README.md)**
+**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-21T133039+0900-5ef4ff2a/README.md)**
 
-- **\[Perf\]\[Model\] Limit workspace for BF16 FlashInfer CUTLASS experts：** 未確認 — CUDA実行結果・精度評価・サービングベンチマーク値／収録リリースバージョン／第三者による独立再現の有無
-- **\[MM\] Support mm_device_do_normalize for HyperCLOVA X V2：** 未確認 — 収録リリースバージョン／第三者による独立再現の有無
-- **\[KV Offload\] Support KVCR NIXL SSD Pooling G3 configuration：** 未確認 — サービングベンチマークのコマンド・条件・生出力／収録リリースバージョン／第三者による独立再現の有無
-- **\[Bugfix\]\[Model Loader\] Seed dummy weights by parameter name and global expert ID：** 未確認 — テスト実行結果と評価環境／収録リリースバージョン／第三者による独立再現の有無
-- **\[Attention\] Support nvfp4_4over6 KV cache on FlashInfer FA2 path：** 未確認 — 実モデルでの精度・スループット評価結果／収録リリースバージョン／第三者による独立再現の有無
+- **\[Model\] Enable EPLB for Mistral 5 with MTP：** 未確認 — 第三者による独立再現の有無は未確認。／マルチランク分散環境 (TP &gt; 1 / DP &gt; 1) での実測性能は未確認。
+- **llama : support recurrent state cache quantization (-cts) for Nemotron-H / Nemotron-H-MoE：** 未確認 — 第三者による独立再現の有無は未確認。／CPUバックエンドでの -cts 実行時の性能変化は未確認。
+- **b13549：** 未確認 — 推論性能や精度への具体的な数値影響はリリースノートに記載がなく未確認。
+- **b13550：** 未確認 — カーネル起動簡素化による具体的な速度変化はリリースノートに記載がなく未確認。
+- **b13551：** 未確認 — IQ2_S の Q8_0 再量子化による具体的な速度向上幅やVRAM増加量はリリースノートに記載がなく未確認。
 
 <!-- verification-summary:end -->
 

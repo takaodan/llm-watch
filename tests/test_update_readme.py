@@ -24,6 +24,13 @@ class UpdateReadme(unittest.TestCase):
         self.assertIn('[外部](https://example.com)', updated)
         self.assertEqual(render(updated, report), updated)
 
+    def test_published_links_points_to_reports_branch(self):
+        readme = START + '\n古い結果\n' + END
+        report = START + '\n[詳細](judgments/new-run/README.md) [外部](https://example.com)\n' + END
+        updated = render(readme, report, published_links=True)
+        self.assertIn('[詳細](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/new-run/README.md)', updated)
+        self.assertIn('[外部](https://example.com)', updated)
+
     def test_rejects_missing_duplicate_reversed_or_empty_sections(self):
         valid = START + '\n結果\n' + END
         for invalid in ['', START + valid, END + START]:

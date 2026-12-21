@@ -1,0 +1,49 @@
+name: Sync README from reports
+
+on:
+  push:
+    branches:
+      - reports
+    paths:
+      - reports/README.md
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-readme
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - name: Fetch latest reports/README.md
+        run: |
+          git fetch --no-tags --depth=1 origin refs/heads/reports:refs/remotes/origin/reports
+          git show origin/reports:reports/README.md > /tmp/reports-readme.md
+
+      - name: Update README.md
+        run: python3 update_readme.py --report /tmp/reports-readme.md --published-links
+
+      - name: Commit and push README.md
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "README.md is already up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- README.md
+          git commit --only -m "docs: READMEの最新検証レポートを更新" -- README.md
+          if ! git push origin HEAD:main; then
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
