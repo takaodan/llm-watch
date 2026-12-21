@@ -14,13 +14,14 @@ import tempfile
 from urllib.parse import urlsplit
 import uuid
 
-from update_readme import START, END, render
+from update_readme import START, END, PROGRAM_URL, REPORTS_URL, render
 
 BASE = Path(__file__).resolve().parent
 JST = timezone(timedelta(hours=9))
 DECISIONS = ('要検討', '要実測', '保留', '対象外')
 ICONS = dict(zip(DECISIONS, ('🔵', '🟢', '🟡', '🔴')))
 BACKENDS = ('codex', 'gemini', 'agy')
+MAX_CONSECUTIVE_FAILURES = 3
 
 
 def write_json(path, data):
@@ -44,10 +45,11 @@ def identity(item):
     return item['source'] + '|' + item['key']
 
 
-def pending_items(items_path, reviewed):
+def pending_items(items_path, reviewed, since_hours=None, newest_first=False, now=None):
     unique = {}
     if not items_path.exists():
         return []
+    cutoff = (now or datetime.now(timezone.utc)) - timedelta(hours=since_hours) if since_hours else None
     for number, line in enumerate(items_path.read_text(encoding='utf-8').splitlines(), 1):
         if not line.strip():
             continue
@@ -61,9 +63,22 @@ def pending_items(items_path, reviewed):
         url = urlsplit(item['url'])
         if url.scheme not in ('http', 'https') or not url.hostname or url.username or url.password:
             raise ValueError(f'items.jsonl line {number}: invalid URL')
-        if key not in reviewed:
-            unique[key] = item
-    return list(unique.values())
+        if key in reviewed:
+            continue
+        if cutoff is not None:
+            fetched_raw = item.get('fetched')
+            if not fetched_raw:
+                continue
+            fetched_dt = datetime.fromisoformat(fetched_raw.replace('Z', '+00:00'))
+            if fetched_dt.tzinfo is None:
+                fetched_dt = fetched_dt.replace(tzinfo=timezone.utc)
+            if fetched_dt < cutoff:
+                continue
+        unique[key] = item
+    items = list(unique.values())
+    if newest_first:
+        items.reverse()
+    return items
 
 
 def validate_result(result, items):
@@ -208,7 +223,7 @@ def invoke_codex(binary, work, schema, instruction, log_file, timeout, model=Non
     if model:
         command += ['-m', model]
     command.append('-')
-    done = subprocess.run(command, input=instruction, text=True, stdout=log_file, stderr=log_file, timeout=timeout)
+    done = subprocess.run(command, input=instruction, encoding='utf-8', stdout=log_file, stderr=log_file, timeout=timeout)
     if done.returncode:
         raise RuntimeError(f'Codex exit {done.returncode}')
     return json.loads(result_path.read_text(encoding='utf-8'))
@@ -227,7 +242,7 @@ def invoke_gemini(binary, work, schema, instruction, log_file, timeout, model=No
                '-p', '標準入力の指示に従い、作業ディレクトリのinput.jsonとverify.jsonlを検証し、指定JSONスキーマ単体のみを出力してください。']
     if model:
         command += ['-m', model]
-    done = subprocess.run(command, input=gemini_instruction, text=True, cwd=str(work),
+    done = subprocess.run(command, input=gemini_instruction, encoding='utf-8', cwd=str(work),
                           stdout=subprocess.PIPE, stderr=log_file, timeout=timeout)
     if done.stdout:
         log_file.write(done.stdout + '\n')
@@ -249,7 +264,7 @@ def invoke_agy(binary, work, schema, instruction, log_file, timeout, model=None)
     if model:
         command += ['--model', model]
     command += ['--print', instruction]
-    done = subprocess.run(command, text=True, cwd=str(work),
+    done = subprocess.run(command, encoding='utf-8', cwd=str(work),
                           stdout=subprocess.PIPE, stderr=log_file, timeout=timeout)
     if done.stdout:
         log_file.write(done.stdout + '\n')
@@ -277,12 +292,16 @@ BACKEND_RUNNERS = {
 }
 
 
-def run(base, backend_bin, limit=20, timeout=1800, prepare_only=False, backend='codex', model=None):
+def run(base, backend_bin, limit=20, timeout=1800, prepare_only=False, backend='codex', model=None,
+        since_hours=None, newest_first=False, publication=None):
     if backend not in BACKEND_RUNNERS:
         raise ValueError(f'unsupported backend: {backend}')
     state_path = base / 'state/reviewed.json'
-    state = json.loads(state_path.read_text()) if state_path.exists() else {'reviewed': {}}
-    items = pending_items(base / 'reports/items.jsonl', state['reviewed'])[:limit]
+    state = json.loads(state_path.read_text(encoding='utf-8')) if state_path.exists() else {'reviewed': {}}
+    state.setdefault('reviewed', {})
+    state.setdefault('failed_counts', {})
+    items = pending_items(base / 'reports/items.jsonl', state['reviewed'],
+                          since_hours=since_hours, newest_first=newest_first)[:limit]
     if not items:
         print(f'未検証の新着なし。{backend}は起動しません。')
         return 0
@@ -291,8 +310,8 @@ def run(base, backend_bin, limit=20, timeout=1800, prepare_only=False, backend='
     out = base / 'reports/judgments' / run_id
     out.mkdir(parents=True)
     write_json(out / 'input.json', items)
-    prompt = (base / 'prompts/judge.txt').read_text()
-    (out / 'prompt.txt').write_text(prompt)
+    prompt = (base / 'prompts/judge.txt').read_text(encoding='utf-8')
+    (out / 'prompt.txt').write_text(prompt, encoding='utf-8')
     manifest = {'run_id': run_id, 'status': 'prepared', 'backend': backend, 'started_at': now.isoformat(),
                 'candidate_ids': [identity(it) for it in items], 'evidence_checked_at': None}
     if model:
@@ -301,8 +320,10 @@ def run(base, backend_bin, limit=20, timeout=1800, prepare_only=False, backend='
     if prepare_only:
         print(f'入力準備のみ: {out} ({len(items)}件)。検証実行・公開・既読更新は未実行。')
         return 0
-    old_report = (base / 'reports/README.md').read_text()
-    old_readme = (base / 'README.md').read_text()
+    report_path = (publication or base) / 'reports/README.md'
+    pending = base / 'state/pending-report.json'
+    if publication and pending.exists():
+        raise RuntimeError('Previous publication still pending')
     published = False
     try:
         # HF metadata uses the same deterministic helper as manual verification.
@@ -315,7 +336,7 @@ def run(base, backend_bin, limit=20, timeout=1800, prepare_only=False, backend='
                     metadata.append(summarize(it['key'], url, data, datetime.now(JST).isoformat()))
                 except Exception as e:
                     metadata.append({'repo': it['key'], 'error': type(e).__name__})
-        (out / 'verify.jsonl').write_text(''.join(json.dumps(x, ensure_ascii=False)+'\n' for x in metadata))
+        (out / 'verify.jsonl').write_text(''.join(json.dumps(x, ensure_ascii=False)+'\n' for x in metadata), encoding='utf-8')
         # Backend receives only input, prompt and schema in an isolated working directory.
         with tempfile.TemporaryDirectory(prefix='llm-watch-judge-') as work:
             work = Path(work)
@@ -343,26 +364,48 @@ unknownsには未確認事項を明記。判定理由は推論と事実を区別
         summary, detail, evidence = render_reports(result, items, run_id, datetime.now(JST))
         atomic_write(out / 'README.md', detail)
         # Re-read immediately before publishing to preserve edits made during research.
-        old_report = (base / 'reports/README.md').read_text()
-        old_readme = (base / 'README.md').read_text()
+        previous = report_path.read_bytes()
+        old_report = previous.decode('utf-8').replace('\r\n', '\n')
+        old_readme = None if publication else (base / 'README.md').read_text(encoding='utf-8')
         # Existing history is retained, but never copied from model-generated text.
         old_history = old_report.split('## 検証履歴', 1)[1].strip() if '## 検証履歴' in old_report else '| 確認日 | 対象 | 結果 |\n| --- | --- | --- |'
         row = f'| {now:%Y-%m-%d %H:%M} JST | {len(items)}件 | [検証レポート](judgments/{run_id}/README.md) |'
         history_lines = old_history.splitlines()
         history_lines.insert(2, row)
-        report = '# 検証レポート\n\n[プログラムの説明](../README.md) · [検証履歴](#検証履歴)\n\n' + START + '\n\n' + summary + '\n\n' + END + '\n\n## 検証履歴\n\n' + '\n'.join(history_lines) + '\n'
-        updated = render(old_readme, report)
+        navigation = (f'[プログラムの説明]({PROGRAM_URL})'
+                      if publication else
+                      f'[最新の自動検証結果と履歴]({REPORTS_URL}/reports/README.md) · [プログラムの説明](../README.md)')
+        report = '# 検証レポート\n\n' + navigation + ' · [検証履歴](#検証履歴)\n\n' + START + '\n\n' + summary + '\n\n' + END + '\n\n## 検証履歴\n\n' + '\n'.join(history_lines) + '\n'
+        updated = None if publication else render(old_readme, report)
         manifest.update(status='complete' if all(c['verification_status'] == 'complete' for c in candidates) else 'partial',
                         evidence_checked_at=evidence, presentation_updated_at=datetime.now(JST).isoformat(),
                         input_sha256=hashlib.sha256((out/'input.json').read_bytes()).hexdigest())
         write_json(out / 'manifest.json', manifest)
-        published = True
-        atomic_write(base / 'reports/README.md', report)
-        atomic_write(base / 'README.md', updated)
+        if publication:
+            write_json(pending, {'run_id': run_id, 'report': report,
+                       'previous': hashlib.sha256(previous).hexdigest()})
+        else:
+            published = True
+            atomic_write(base / 'reports/README.md', report)
+            atomic_write(base / 'README.md', updated)
         for c in candidates:
+            cid = c['id']
             if c['verification_status'] == 'complete':
-                state['reviewed'][c['id']] = {'run_id': run_id, 'decision': c['decision']}
-        write_json(state_path, state)
+                state['reviewed'][cid] = {'run_id': run_id, 'decision': c['decision']}
+                state['failed_counts'].pop(cid, None)
+            else:
+                count = int(state['failed_counts'].get(cid, 0)) + 1
+                if count >= MAX_CONSECUTIVE_FAILURES:
+                    state['reviewed'][cid] = {'run_id': run_id, 'decision': '自動スキップ(連続失敗)'}
+                    state['failed_counts'].pop(cid, None)
+                else:
+                    state['failed_counts'][cid] = count
+        try:
+            write_json(state_path, state)
+        except Exception:
+            if publication:
+                pending.unlink(missing_ok=True)
+            raise
         print(f'検証完了: {out}; 成功 {sum(c["verification_status"] == "complete" for c in candidates)}/{len(items)}件')
         return 0 if manifest['status'] == 'complete' else 2
     except Exception as e:
@@ -428,10 +471,14 @@ def main():
     parser.add_argument('--backend', choices=BACKENDS, default=None)
     parser.add_argument('--model', default=None)
     parser.add_argument('--limit', type=int, default=20)
+    parser.add_argument('--since-hours', type=float, default=None)
+    parser.add_argument('--newest-first', action='store_true')
     parser.add_argument('--timeout', type=int, default=1800)
     args = parser.parse_args()
     if args.limit < 1 or args.timeout < 1:
         parser.error('limit and timeout must be positive')
+    if args.since_hours is not None and args.since_hours <= 0:
+        parser.error('since-hours must be positive')
     backend = resolve_backend(args.backend, config)
     if backend not in BACKENDS:
         parser.error(f'unsupported backend: {backend}')
@@ -449,7 +496,9 @@ def main():
             parser.exit(3, '判断ジョブが実行中です\n')
         try:
             parser.exit(run(BASE, backend_bin, args.limit, args.timeout, args.prepare_only,
-                            backend=backend, model=model))
+                            backend=backend, model=model,
+                            publication=Path(os.environ['LLM_WATCH_PUBLICATION']) if 'LLM_WATCH_PUBLICATION' in os.environ else None,
+                            since_hours=args.since_hours, newest_first=args.newest_first))
         except (Exception, KeyboardInterrupt) as e:
             parser.exit(1, f'判断ジョブ失敗: {e}\n')
 

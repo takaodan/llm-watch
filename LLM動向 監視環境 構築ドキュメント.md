@@ -691,10 +691,10 @@ A〜Eの判断結果をresult.txtに、対象ID・確認日・未確認事項を
 
 ### 20.2 日次 cron 実行とレポート成果物のみの自動 push
 
-- 定期実行用ラッパー `run_judge_cron.sh` を追加し、毎日 JST 6:15（`15 6 * * *`、朝 6:00 の `run.sh` 収集直後）に `python3 judge.py --backend agy --limit 10` を実行するよう crontab へ登録した。
-- 実行ログは `logs/judge.log` に追記し、二重起動は `judge.py` 内の `state/judge.lock` で防止する。
-- 検証が成功（`exit 0` または一部成功 `exit 2`）した場合のみ、`README.md`・`reports/README.md`・当該実行の `reports/judgments/<run_id>/` だけを `git commit --only` でコミットし `git push origin HEAD` する。ソースコード・設定変更は自動 push に含めず、手動確認後に反映する運用とする。
-- `.gitignore` に `.codex/` と並べて `.gemini/` を追加した。
+- [日次検証の最新結果と履歴](https://github.com/takaodan/llm-watch/blob/reports/reports/README.md) は `reports` ブランチで公開する。main の README に掲載する結果は保存時点の例とする。
+- 毎日 JST 10:30（`30 10 * * *`）に `run_judge_cron.sh` を実行する。agy の `gemini-4-hydrogen-low` で直近24時間の未検証候補を新しい順に最大5件検証する。
+- `state/reports-worktree` を同期し、成功または一部成功した実行の詳細と検証索引だけを公開する。手動実行で更新するローカルの README と検知用の `reports/latest.md` は自動公開しない。
+- ログは `logs/judge.log` に追記する。未送信分は `./run_judge_cron.sh --publish-only` で再送できる。ロック競合は終了コード3、手動復旧が必要な公開競合は終了コード4で停止する。詳細は [公開の監視と復旧](README.md#公開の監視と復旧) を参照する。
 
 ### 20.3 動作確認
 

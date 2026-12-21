@@ -7,6 +7,9 @@ import re
 import tempfile
 from urllib.parse import urlsplit
 
+BLOB_URL = 'https://github.com/takaodan/llm-watch/blob'
+PROGRAM_URL = f'{BLOB_URL}/main/README.md'
+REPORTS_URL = f'{BLOB_URL}/reports'
 START = '<!-- verification-summary:start -->'
 END = '<!-- verification-summary:end -->'
 SAMPLE_START = '<!-- verification-sample:start -->'
@@ -37,7 +40,11 @@ def sample_rows(report):
                     break
             if len(rows) < 4:
                 raise ValueError('検証サマリーにサンプル用の項目が3件ありません')
-            return '\n'.join(rows[:5])
+            table = '\n'.join(rows[:5]).replace('| 🆕 NEW [', '| [')
+            stamp = re.search(r'^\| (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \|', report, re.M)
+            if not stamp:
+                return table
+            return f'## レポート{min(3, len(rows)-2)}件　New　{stamp[1]}（JST）\n\n{table}'
     raise ValueError('検証サマリーに「新着」「判定」テーブルがありません')
 
 
@@ -51,18 +58,22 @@ def render(readme, report):
     for decision, icon in DECISION_ICONS.items():
         summary = re.sub(r'(?:🟢|🔵|🟡|⚪|🔴)(?=\s*' + re.escape(decision) + r')', icon, summary)
 
-    sample_start, sample_end = section_markers(readme, SAMPLE_START, SAMPLE_END)
-    sample = sample_rows(summary)
-
     def relocate(match):
         url = match.group(1)
         if url.startswith(('#', '/')) or urlsplit(url).scheme:
             return match.group(0)
-        return '](' + posixpath.normpath('reports/' + url) + ')'
+        path = posixpath.normpath('reports/' + url)
+        # Keep the published URL when regenerating an existing snapshot.
+        published = f'{REPORTS_URL}/{path}'
+        if '](' + published + ')' in readme:
+            return '](' + published + ')'
+        return '](' + path + ')'
 
     summary = re.sub(r'\]\(([^\s)]+)\)', relocate, summary)
-    sample = re.sub(r'\]\(([^\s)]+)\)', relocate, sample)
     updated = readme[:start] + '\n\n' + summary + '\n\n' + readme[end:]
+    if SAMPLE_START not in readme and SAMPLE_END not in readme:
+        return updated
+    sample = sample_rows(summary)
     sample_start, sample_end = section_markers(updated, SAMPLE_START, SAMPLE_END)
     return updated[:sample_start] + '\n\n' + sample + '\n\n' + updated[sample_end:]
 

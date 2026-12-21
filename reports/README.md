@@ -1,6 +1,6 @@
 # 検証レポート
 
-[プログラムの説明](../README.md) · [検証履歴](#検証履歴)
+[最新の自動検証結果と履歴](https://github.com/takaodan/llm-watch/blob/reports/reports/README.md) · [プログラムの説明](../README.md) · [検証履歴](#検証履歴)
 
 <!-- verification-summary:start -->
 
