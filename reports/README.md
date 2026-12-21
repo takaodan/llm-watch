@@ -20,11 +20,11 @@ vLLM PR #76062、llama.cpp PR #35344、およびllama.cppリリース b13549〜b
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| 🆕 NEW [\[Model\] Enable EPLB for Mistral 5 with MTP](https://github.com/vllm-project/vllm/pull/76062) | Mistral 5 (Mistral5ForCausalLM) で --enable-eplb と MTP (Multi-Token Prediction) 投機的デコーディングの併用を有効化する修正 (open PR #76062)。 | 🔵 要検討 | GPU: single NVIDIA GB300 (SM103)、バックエンド: MARLIN (target MoE) / FlashInfer CuTe-DSL (MTP draft)、モデル: … |
-| 🆕 NEW [llama : support recurrent state cache quantization (-cts) for Nemotron-H / Nemotron-H-MoE](https://github.com/ggml-org/llama.cpp/pull/35344) | Nemotron-H / Nemotron-H-MoE (Mamba-2ハイブリッド) 向けに再帰状態キャッシュ量子化 (-cts f16 / q8_0) をサポートする修正 (open PR #35344)。 | 🟢 要実測 | GPU: RTX 5090 32GB (sm_120, CUDA 12.8)、設定: -ngl 99、モデル: Nemotron-Labs-Cascade-3-30B-A3B Q4_K_M / Mus… |
-| 🆕 NEW [b13549](https://github.com/ggml-org/llama.cpp/releases/tag/b13549) | llama.cpp リリース b13549: GPT-NeoXのデフォルト活性化関数をGELU_ERFに変更し、hidden activationメタデータの保存・読み込みに対応 (#33441)。 | 🔵 要検討 | llama.cpp リリース b13549 (CPU/GPU各プラットフォーム向けバイナリ提供) |
-| 🆕 NEW [b13550](https://github.com/ggml-org/llama.cpp/releases/tag/b13550) | llama.cpp リリース b13550: ggml-cuda の MMVQ カーネル起動の簡素化 (#35142)。 | 🔵 要検討 | llama.cpp リリース b13550 (CUDAバックエンド) |
-| 🆕 NEW [b13551](https://github.com/ggml-org/llama.cpp/releases/tag/b13551) | llama.cpp リリース b13551: CUDA MMQ MMAパス向けにロード時に IQ2_S を Q8_0 へ再量子化する機能を追加 (#35307)。 | 🟢 要実測 | llama.cpp リリース b13551 (CUDAバックエンド、MMQ MMAパス) |
+| New [\[Model\] Enable EPLB for Mistral 5 with MTP](https://github.com/vllm-project/vllm/pull/76062) | Mistral 5 (Mistral5ForCausalLM) で --enable-eplb と MTP (Multi-Token Prediction) 投機的デコーディングの併用を有効化する修正 (open PR #76062)。 | 🔵 要検討 | GPU: single NVIDIA GB300 (SM103)、バックエンド: MARLIN (target MoE) / FlashInfer CuTe-DSL (MTP draft)、モデル: … |
+| New [llama : support recurrent state cache quantization (-cts) for Nemotron-H / Nemotron-H-MoE](https://github.com/ggml-org/llama.cpp/pull/35344) | Nemotron-H / Nemotron-H-MoE (Mamba-2ハイブリッド) 向けに再帰状態キャッシュ量子化 (-cts f16 / q8_0) をサポートする修正 (open PR #35344)。 | 🟢 要実測 | GPU: RTX 5090 32GB (sm_120, CUDA 12.8)、設定: -ngl 99、モデル: Nemotron-Labs-Cascade-3-30B-A3B Q4_K_M / Mus… |
+| New [b13549](https://github.com/ggml-org/llama.cpp/releases/tag/b13549) | llama.cpp リリース b13549: GPT-NeoXのデフォルト活性化関数をGELU_ERFに変更し、hidden activationメタデータの保存・読み込みに対応 (#33441)。 | 🔵 要検討 | llama.cpp リリース b13549 (CPU/GPU各プラットフォーム向けバイナリ提供) |
+| New [b13550](https://github.com/ggml-org/llama.cpp/releases/tag/b13550) | llama.cpp リリース b13550: ggml-cuda の MMVQ カーネル起動の簡素化 (#35142)。 | 🔵 要検討 | llama.cpp リリース b13550 (CUDAバックエンド) |
+| New [b13551](https://github.com/ggml-org/llama.cpp/releases/tag/b13551) | llama.cpp リリース b13551: CUDA MMQ MMAパス向けにロード時に IQ2_S を Q8_0 へ再量子化する機能を追加 (#35307)。 | 🟢 要実測 | llama.cpp リリース b13551 (CUDAバックエンド、MMQ MMAパス) |
 
 > [!NOTE]
 > 投稿者の測定・独立再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。
