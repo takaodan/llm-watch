@@ -12,7 +12,7 @@ echo "=== $(date -u +%FT%TZ) ==="
 if [[ $# == 1 && $1 == --publish-only ]]; then
   python3 scripts/publish_reports.py --publish-only
 else
-  python3 scripts/publish_reports.py --backend agy --model gemini-4-hydrogen-low \
+  python3 scripts/publish_reports.py --backend agy \
     --since-hours 24 --newest-first --limit 5 "$@"
 fi
 result=$?

@@ -692,7 +692,7 @@ A〜Eの判断結果をresult.txtに、対象ID・確認日・未確認事項を
 ### 20.2 日次 cron 実行とレポート成果物のみの自動 push
 
 - [日次検証の最新結果と履歴](https://github.com/takaodan/llm-watch/blob/reports/reports/README.md) は `reports` ブランチで公開する。main の README に掲載する結果は保存時点の例とする。
-- 毎日 JST 10:30（`30 10 * * *`）に `run_judge_cron.sh` を実行する。agy の `gemini-4-hydrogen-low` で直近24時間の未検証候補を新しい順に最大5件検証する。
+- 毎日 JST 10:30（`30 10 * * *`）に `run_judge_cron.sh` を実行する。agy の `gemini-helium-low` で直近24時間の未検証候補を新しい順に最大5件検証する。
 - `state/reports-worktree` を同期し、成功または一部成功した実行の詳細と検証索引だけを公開する。手動実行で更新するローカルの README と検知用の `reports/latest.md` は自動公開しない。
 - ログは `logs/judge.log` に追記する。未送信分は `./run_judge_cron.sh --publish-only` で再送できる。ロック競合は終了コード3、手動復旧が必要な公開競合は終了コード4で停止する。詳細は [公開の監視と復旧](README.md#公開の監視と復旧) を参照する。
 
