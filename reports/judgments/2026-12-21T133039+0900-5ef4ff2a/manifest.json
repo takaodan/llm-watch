@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-12-21T133039+0900-5ef4ff2a",
+  "status": "complete",
+  "backend": "agy",
+  "started_at": "2026-12-21T13:30:39.083549+09:00",
+  "candidate_ids": [
+    "pr:vllm-project/vllm|76062",
+    "pr:ggml-org/llama.cpp|35344",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13549",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13550",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13551"
+  ],
+  "evidence_checked_at": "2026-12-21T13:31:00+09:00",
+  "model": "gemini-4-hydrogen-low",
+  "presentation_updated_at": "2026-12-21T13:31:17.344520+09:00",
+  "input_sha256": "b06f75076d31825638da1cac971e5652c19debda1841cd11c4fa9e15b49645e0"
+}
