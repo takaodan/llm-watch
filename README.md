@@ -2,7 +2,12 @@
 
 **LLMモデルと推論ランタイムの更新情報を自動収集・検証・レポート化するPythonパイプライン**
 
-GitHub、Hugging Face、arXivから新着候補を収集し、検証CLI（Antigravity CLI `agy`／Gemini CLI／Codex CLI、差し替え可能）で一次ソース・対応環境・根拠の確度を確認します。検知結果と検証結果を履歴付きMarkdownレポートに保存し、日次検証の結果は [reports ブランチ](https://github.com/takaodan/llm-watch/blob/reports/reports/README.md) に公開します。
+- **収集の軸**：推論ランタイムのリリース・PR（GitHub: llama.cpp / vLLM / Ollama）、主要組織の新着モデル（Hugging Face）、小型LLM・量子化論文（arXiv）
+- **検証の軸**：一次ソース（公式リポジトリ・論文・LICENSE原文）のみを照合し、公式発表・投稿者の測定・第三者による再現を区別。品質・速度・メモリ・新機能・不具合修正の観点と根拠の裏付け状況から、**要検討**（追加検討の価値あり）／**要実測**（性能・動作の確認が必要）／**保留**（情報不足・取得失敗）／**対象外** に分類し、評価環境・負の情報・未確認事項を記録
+
+検証CLI（`agy` / Gemini CLI / Codex CLI、差し替え可能）で日次実行し、履歴付きMarkdownレポートを [reports ブランチ](https://github.com/takaodan/llm-watch/blob/reports/reports/README.md) に公開します。
+
+※ 監視対象（`config.json`）や検証・分類基準（`prompts/judge.txt`）は、導入後に用途へ合わせてカスタマイズできます。
 
 ## 自動検証レポート（最新から3件）
 
@@ -24,7 +29,7 @@ GitHub、Hugging Face、arXivから新着候補を収集し、検証CLI（Antigr
 | --- | --- |
 | 主な技術 | Python 3、Bash、GitHub API、Hugging Face、arXiv、Antigravity CLI（`agy`）／Gemini CLI／Codex CLI |
 | 情報の管理 | JSONLの候補データ、処理状態、実行ログ、実行単位のレポート |
-| 検証の観点 | 公式情報・投稿者の測定・独立再現を区別し、環境や未確認事項を記録 |
+| 検証の観点 | 公式情報・投稿者の測定・第三者による再現を区別し、環境や未確認事項を記録 |
 | 運用 | 検知は6時間ごとにcron実行。検証（`agy`・最大5件）とレポート成果物のGitHub反映は毎日10:30にcron実行。バックエンド差し替え・手動実行にも対応 |
 
 ## システム構成
@@ -166,7 +171,7 @@ GitHub PR 5件を検証しました。ollamaのGemma 4ツール呼び出しパ�
 | New [ggml-cuda: add Q4_F DP4A and Tensor Core support](https://github.com/ggml-org/llama.cpp/pull/35531) | ggml-cudaに新量子化形式`Q4_F`のDP4A MMVQ/MMQおよび融合アンパック付きVolta W4A16 Tensor Coreカーネルを追加するDraft PR。PR #35521依存。57ファイル追加2669行・削除28行。2026-12-23T10:30:58… | 🟢 要実測 | 対象ランタイム・バックエンド: ggml-org/llama.cpp（CUDA / SM61・SM70）。投稿者のベンチマーク環境: V100 SXM2 @1Ghz（N=4096, K=4096、マイ… |
 
 > [!NOTE]
-> 投稿者の測定・独立再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。
+> 投稿者の測定・第三者による再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。
 
 **[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-23T103002+0900-ca453eab/README.md)**
 

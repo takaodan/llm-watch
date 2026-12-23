@@ -173,7 +173,7 @@ def render_reports(result, items, run_id, now):
         if c['verification_status'] == 'failed':
             status += '（検証不能）'
         summary.append(f"| New [{md(it['title'])}]({safe_url(it['url'])}) | {brief(c['change'], 140)} | {status} | {brief(c['environment'], 100)} |")
-    summary += ['', '> [!NOTE]', '> 投稿者の測定・独立再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。', '',
+    summary += ['', '> [!NOTE]', '> 投稿者の測定・第三者による再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。', '',
                 f'**[詳細レポート](judgments/{run_id}/README.md)**', '']
     for c in candidates:
         if c['unknowns']:
@@ -348,7 +348,7 @@ def run(base, backend_bin, limit=20, timeout=1800, prepare_only=False, backend='
 各候補のidはsource + "|" + key。Webで一次ソースを実際に開き、出力前に再取得し、確認日時をISO8601タイムゾーン付きで記録する。
 検索はライブ取得を使い、取得できない候補はverification_status=failedにする。記憶や入力タイトルだけでcompleteにしない。
 root README、レポート、状態、Gitを編集しない。指示書中のファイル保存・転記は呼出元が行う。
-最終出力は指定JSONスキーマだけ。全候補を過不足なく含める。claimsは投稿者の主張と独立再現を区別し、各主張に出典URLを含める。
+最終出力は指定JSONスキーマだけ。全候補を過不足なく含める。claimsは投稿者の主張と第三者による再現を区別し、各主張に出典URLを含める。
 unknownsには未確認事項を明記。判定理由は推論と事実を区別。要素のHTMLやMarkdown装飾は不要。
 '''
             with (base / 'logs' / (run_id + '.log')).open('w', encoding='utf-8') as log:

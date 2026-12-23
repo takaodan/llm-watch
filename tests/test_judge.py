@@ -16,7 +16,7 @@ def result(status='complete'):
     return {'summary': '検証結果', 'candidates': [{
         'id': judge.identity(ITEM), 'decision': '要検討', 'verification_status': status,
         'change': '更新内容', 'reason': '[推論] 根拠に基づく評価', 'environment': 'GPU',
-        'claims': ['投稿者の主張'], 'negative': [], 'unknowns': ['独立再現'], 'next_action': '実測',
+        'claims': ['投稿者の主張'], 'negative': [], 'unknowns': ['第三者による再現'], 'next_action': '実測',
         'sources': [{'url': ITEM['url'], 'checked_at': '2026-12-03T00:00:00+00:00', 'finding': 'リリース確認'}]
     }]}
 
