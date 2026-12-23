@@ -1,0 +1,47 @@
+[
+  {
+    "key": "20794",
+    "title": "model/parsers: repair Gemma 4 tool calls with a trailing extra string delimiter",
+    "url": "https://github.com/ollama/ollama/pull/20794",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-22T11:16:49Z",
+    "fetched": "2026-12-22T15:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "20801",
+    "title": "model/parsers: preserve large integer tool arguments in DeepSeek V4.1",
+    "url": "https://github.com/ollama/ollama/pull/20801",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-22T13:17:18Z",
+    "fetched": "2026-12-22T15:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "76874",
+    "title": "[CI] Adjust the Mooncake seeding time limit and disable model share test autotuning",
+    "url": "https://github.com/vllm-project/vllm/pull/76874",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-22T13:36:44Z",
+    "fetched": "2026-12-22T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "76875",
+    "title": "[Bugfix][Model Loader] Reject incomplete checkpoints in the Run:ai streamer",
+    "url": "https://github.com/vllm-project/vllm/pull/76875",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-22T13:40:39Z",
+    "fetched": "2026-12-22T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "35531",
+    "title": "ggml-cuda: add Q4_F DP4A and Tensor Core support",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/35531",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-22T11:22:16Z",
+    "fetched": "2026-12-22T15:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  }
+]
