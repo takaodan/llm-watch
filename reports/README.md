@@ -8,34 +8,34 @@
 
 | 表示更新（JST） | 根拠確認（JST） | 入力の検知（JST） |
 | --- | --- | --- |
-| 2026-12-23 10:31:19 | 2026-12-23T10:30:58+09:00 | 2026-12-23T00:00:01+09:00 |
+| 2026-12-24 10:30:50 | 2026-12-24T10:30:32+09:00 | 2026-12-24T00:00:01+09:00 |
 
 検証完了 5件 ／ 検証不能 0件。検証不能の候補は次回再試行します。
 
 | 要検討 | 要実測 | 保留 | 対象外 |
 | :---: | :---: | :---: | :---: |
-| 3件 | 1件 | 0件 | 1件 |
+| 2件 | 0件 | 1件 | 2件 |
 
-GitHub PR 5件を検証しました。ollamaのGemma 4ツール呼び出しパース修正（#20794）、ollamaのDeepSeek V4.1大きな整数引数丸め修正（#20801）、vLLMのRun:ai streamer不完全チェックポイント拒否修正（#76875）の3件は未マージの不具合修正として「要検討」、llama.cppのCUDA向けQ4_F DP4A・Tensor Core対応（#35531）はDraft・V100マイクロベンチマークのみのため「要実測」、vLLMのCIテスト閾値変更（#76874）は製品動作への直接変更がないため「対象外」と判定しました。
+5件の未マージGitHub PRを一次ソースで確認した。要検討はvLLMのGLM-5.4対応(#77220、コンフリクトあり・本文未整備)とGemma 3テキスト分類モデルロード修正(#77251)の2件、保留はollamaのolmo3パーサ修正(#20842)の1件、対象外はllama.cppのUI修正(#35665, #35667)の2件である。
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [model/parsers: repair Gemma 4 tool calls with a trailing extra string delimiter](https://github.com/ollama/ollama/pull/20794) | Gemma 4のツール呼び出しパース時に、末尾の閉じ括弧直前に余分な`&lt;&#124;"&#124;&gt;`文字列区切りが出力された場合、単一の余分な`&lt;&#124;"&#124;&gt;`を削除してJSON変換・アンマーシャルを試みる狭い修復候補`repairGemma4TrailingExtraStringDelimiter`… | 🔵 要検討 | 対象ランタイム: ollama/ollama（Go）。パーサー単体テスト（go test / go vet / go build）。GPU/実モデル推論環境はPR本文に記載なし。 |
-| New [model/parsers: preserve large integer tool arguments in DeepSeek V4.1](https://github.com/ollama/ollama/pull/20801) | DeepSeek V4.1のツール呼び出しで`lookup(id=9007199254740993)`等の大きな整数引数が`float64`経由で丸められる問題（#20452）に対し、Inkling 2の変換ヘルパーをDeepSeekと共有して大きな整数リテラルを正確に保持するP… | 🔵 要検討 | 対象ランタイム: ollama/ollama（Go）。固定DSML出力とPythonの整数デコーダ、および`go test -count=1 -race ./model/parsers ./api`に… |
-| New [\[CI\] Adjust the Mooncake seeding time limit and disable model share test autotuning](https://github.com/vllm-project/vllm/pull/76874) | CIテスト`test_d2d_weight_seeding_cross_host`（Mooncake TCP、B200）のタイムアウト上限を10秒から30秒に引き上げ、`test_engine_model_share_e2e`でFlashInfer autotuningの無効化を… | 🔴 対象外 | CI環境: vLLM mainブランチ B200ジョブ（Mooncake TCP）、および検証環境 Python 3.12.3 / Linux aarch64 / GB200 / Mooncake 0… |
-| New [\[Bugfix\]\[Model Loader\] Reject incomplete checkpoints in the Run:ai streamer](https://github.com/vllm-project/vllm/pull/76875) | vLLMのRun:ai model streamerローダーで、重みやインデックス記載シャードが欠損した不完全なチェックポイントを拒否する修正PR（#75730）。4ファイル追加66行・削除3行。2026-12-23T10:30:58+09:00時点でopen（未マージ）。 | 🔵 要検討 | 対象ランタイム: vLLM（Run:ai streamerローダー）。投稿者の検証環境: RTX 3090、Python 3.14、モデル`Qwen/Qwen3-0.6B`（一部欠損）。CIではAMD… |
-| New [ggml-cuda: add Q4_F DP4A and Tensor Core support](https://github.com/ggml-org/llama.cpp/pull/35531) | ggml-cudaに新量子化形式`Q4_F`のDP4A MMVQ/MMQおよび融合アンパック付きVolta W4A16 Tensor Coreカーネルを追加するDraft PR。PR #35521依存。57ファイル追加2669行・削除28行。2026-12-23T10:30:58… | 🟢 要実測 | 対象ランタイム・バックエンド: ggml-org/llama.cpp（CUDA / SM61・SM70）。投稿者のベンチマーク環境: V100 SXM2 @1Ghz（N=4096, K=4096、マイ… |
+| New [model/parsers: handle colons in quoted olmo3 object keys](https://github.com/ollama/ollama/pull/20842) | ollamaのolmo3パーサ(parseOlmo3Object)で、引用符付きキー内のコロン(例: ":path")をキー/値セパレータと誤認しslice bounds out of range \[1:0\]でパニックする不具合を修正するPR。既存の引用符付き文字列パーサでキーを… | 🟡 保留 | Go単体テスト(go test ./model/parsers, ./model/renderers)。GPU・CPU推論速度の測定なし。 |
+| New [\[Model Support\] GLM-5.4](https://github.com/vllm-project/vllm/pull/77220) | vLLMにGLM-5.4(26 prelude, 28 looped twice, 24 coda layers、DSA sparse MLA、vision encoder、MTP head)のサポートを追加する大型PR(128ファイル、+28464/-216)。ネイティブMXF… | 🔵 要検討 | PR本文に評価環境・ベンチマーク記載なし。ラベルにnvidia、quantization、multi-modality、speculative-decoding、kv-connector、moonca… |
+| New [\[Bugfix\]\[Model\] Load Gemma 3 text classification checkpoints](https://github.com/vllm-project/vllm/pull/77251) | Transformersで保存されたGemma 3テキスト分類モデル(Gemma3TextForSequenceClassification)がvLLMでロードできない不具合の修正PR(6ファイル、+47/-0)。Gemma3TextForSequenceClassificati… | 🔵 要検討 | Transformersとのロジット比較検証(最大4,003トークン、CrossGemma-sts-300mは416トークン)。詳細ハードウェア・バックエンドは本文省略部分で未確認。 |
+| New [ui: keep the quantizer badge visible during model downloads](https://github.com/ggml-org/llama.cpp/pull/35665) | llama.cppのUIで、モデルダウンロード進捗の更新時にアバターがベースモデル組織を再取得して量子化バッジが一時的に消える問題と、ダウンロード項目が重複表示されうる問題を修正するPR。未マージ(open)。 | 🔴 対象外 | Chromiumブラウザテスト(UI単体/E2E)。推論バックエンド・性能測定なし。 |
+| New [ui: fix invalid max-width calc on the phone model selector](https://github.com/ggml-org/llama.cpp/pull/35667) | llama.cppのUI(ModelsSelector.svelte)で、モバイル画面幅向けのmax-width指定calc(100vw-4rem)に演算子前後の空白がなく無効なCSS宣言になっていた不具合を修正するPR(2ファイル、+61/-2)。Fixes #35647。未マ… | 🔴 対象外 | Chromiumブラウザテスト(vitest, 375x667)。推論バックエンド・性能測定なし。 |
 
 > [!NOTE]
-> 投稿者の測定・独立再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。
+> 投稿者の測定・第三者による再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。
 
-**[詳細レポート](judgments/2026-12-23T103002+0900-ca453eab/README.md)**
+**[詳細レポート](judgments/2026-12-24T103002+0900-762afa5b/README.md)**
 
-- **model/parsers: repair Gemma 4 tool calls with a trailing extra string delimiter：** 未確認 — 収録リリース・マージ時期（未マージ）。／実モデル（Gemma 4）を用いたエンドツーエンドのツール呼び出し検証結果。／第三者による独立再現。／モデル重み・ライセンス等のモデル固有項目はランタイムPRのため該当なし。
-- **model/parsers: preserve large integer tool arguments in DeepSeek V4.1：** 未確認 — 収録リリース・マージ時期（未マージ）。／実モデル推論での動作確認。／第三者による独立再現。／モデル重み・ライセンス等のモデル固有項目はランタイムPRのため該当なし。
-- **\[CI\] Adjust the Mooncake seeding time limit and disable model share test autotuning：** 未確認 — 収録リリース番号（未確認）。／PR本文で保留とされた2回目のGB200 GPU検証結果。／モデル重み・ライセンス等のモデル固有項目はCI PRのため該当なし。
-- **\[Bugfix\]\[Model Loader\] Reject incomplete checkpoints in the Run:ai streamer：** 未確認 — 収録リリース・マージ時期（未マージ）。／オブジェクトストレージ利用時および`secondary_weights`利用モデル（Ultravox、Kimi-Audio等）での実動確認。／第三者による独立再現。／モデル重み・ライセンス等のモデル固有項目はランタイムPRのため該当なし。
-- **ggml-cuda: add Q4_F DP4A and Tensor Core support：** 未確認 — 依存PR #35521のマージ状況および本PRの収録リリース（未マージ）。／フルモデルでの推論速度・品質（perplexity等）ベンチマーク。／Volta（SM70）・SM61以外の新しいGPUアーキテクチャでの動作と性能。／第三者による独立再現。／モデル重み・ライセンス等のモデル固有項目はランタイムPRのため該当な…
+- **model/parsers: handle colons in quoted olmo3 object keys：** 未確認 — マージ予定・収録リリースバージョンは未確認。／第三者による再現・レビュー結果は未確認。／モデル重みURL・ライセンス・パラメータ数等のモデル固有項目はランタイムPRのため該当なし。
+- **\[Model Support\] GLM-5.4：** 未確認 — GLM-5.4の重み公開有無・URL、ライセンス名・商用利用可否、総パラメータ数・活性パラメータ数、量子化版ラインナップはPRから未確認。／PRのCI結果・ベンチマーク値・第三者再現は未確認。／マージ予定・収録リリースは未確認。
+- **\[Bugfix\]\[Model\] Load Gemma 3 text classification checkpoints：** 未確認 — PR本文のロジット比較表の後半数値は切り詰めのため未確認。／CI実行結果・マージ予定・収録リリースは未確認。／第三者による再現は未確認。
+- **ui: keep the quantizer badge visible during model downloads：** 未確認 — マージ予定・収録リリースは未確認。／モデル固有項目はUI修正PRのため該当なし。
+- **ui: fix invalid max-width calc on the phone model selector：** 未確認 — マージ予定・収録リリースは未確認。／モデル固有項目はUI修正PRのため該当なし。
 
 <!-- verification-summary:end -->
 
@@ -43,6 +43,7 @@ GitHub PR 5件を検証しました。ollamaのGemma 4ツール呼び出しパ�
 
 | 根拠の確認日（JST） | 対象 | 結果 |
 | --- | --- | --- |
+| 2026-12-24 10:30 JST | 5件 | [検証レポート](judgments/2026-12-24T103002+0900-762afa5b/README.md) |
 | 2026-12-23 10:30 JST | 5件 | [検証レポート](judgments/2026-12-23T103002+0900-ca453eab/README.md) |
 | 2026-12-21 14:54 JST | 5件 | [検証レポート](judgments/2026-12-21T145444+0900-c3d3700e/README.md) |
 | 2026-12-21 13:30 JST | 5件 | [検証レポート](judgments/2026-12-21T133039+0900-5ef4ff2a/README.md) |

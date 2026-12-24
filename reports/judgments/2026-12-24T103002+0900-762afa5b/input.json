@@ -1,0 +1,47 @@
+[
+  {
+    "key": "20842",
+    "title": "model/parsers: handle colons in quoted olmo3 object keys",
+    "url": "https://github.com/ollama/ollama/pull/20842",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-23T09:38:03Z",
+    "fetched": "2026-12-23T15:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "77220",
+    "title": "[Model Support] GLM-5.4",
+    "url": "https://github.com/vllm-project/vllm/pull/77220",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-23T13:30:44Z",
+    "fetched": "2026-12-23T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "77251",
+    "title": "[Bugfix][Model] Load Gemma 3 text classification checkpoints",
+    "url": "https://github.com/vllm-project/vllm/pull/77251",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-23T14:57:29Z",
+    "fetched": "2026-12-23T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "35665",
+    "title": "ui: keep the quantizer badge visible during model downloads",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/35665",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-23T09:30:16Z",
+    "fetched": "2026-12-23T15:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  },
+  {
+    "key": "35667",
+    "title": "ui: fix invalid max-width calc on the phone model selector",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/35667",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-23T09:45:12Z",
+    "fetched": "2026-12-23T15:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  }
+]
