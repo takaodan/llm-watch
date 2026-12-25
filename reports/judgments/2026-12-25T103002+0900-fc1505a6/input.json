@@ -1,0 +1,47 @@
+[
+  {
+    "key": "20879",
+    "title": "app/ui: check for model updates against the server's models",
+    "url": "https://github.com/ollama/ollama/pull/20879",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-24T12:58:13Z",
+    "fetched": "2026-12-24T15:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "77518",
+    "title": "[Feature][Model Loader] Enable automatic checkpoint prefetch on JuiceFS",
+    "url": "https://github.com/vllm-project/vllm/pull/77518",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-24T11:36:51Z",
+    "fetched": "2026-12-24T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "77524",
+    "title": "[ROCm][Quantization] Run Quark MXFP4 experts on AITER's W4A16 kernel on gfx942",
+    "url": "https://github.com/vllm-project/vllm/pull/77524",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-24T11:57:12Z",
+    "fetched": "2026-12-24T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "77535",
+    "title": "[Bugfix][RL] Use pinned memory for auxiliary output copies on supported accelerators",
+    "url": "https://github.com/vllm-project/vllm/pull/77535",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-24T12:39:21Z",
+    "fetched": "2026-12-24T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/599547518/v0.36.0rc2",
+    "title": "v0.36.0rc2",
+    "url": "https://github.com/vllm-project/vllm/releases/tag/v0.36.0rc2",
+    "kind": "GitHub release: vllm-project/vllm",
+    "event_time": "2026-12-24T09:14:36Z",
+    "fetched": "2026-12-24T15:00:01+00:00",
+    "source": "rel:vllm-project/vllm"
+  }
+]

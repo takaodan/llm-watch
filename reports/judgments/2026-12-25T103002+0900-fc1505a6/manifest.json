@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-12-25T103002+0900-fc1505a6",
+  "status": "complete",
+  "backend": "agy",
+  "started_at": "2026-12-25T10:30:02.529864+09:00",
+  "candidate_ids": [
+    "pr:ollama/ollama|20879",
+    "pr:vllm-project/vllm|77518",
+    "pr:vllm-project/vllm|77524",
+    "pr:vllm-project/vllm|77535",
+    "rel:vllm-project/vllm|tag:github.com,2008:Repository/599547518/v0.36.0rc2"
+  ],
+  "evidence_checked_at": "2026-12-25T10:30:23+09:00",
+  "model": "gemini-helium-low",
+  "presentation_updated_at": "2026-12-25T10:31:14.543174+09:00",
+  "input_sha256": "28f6611edd7754e6bca9f5ff85ca50f6addcc59919c7ea304440a2008418ffbe"
+}
