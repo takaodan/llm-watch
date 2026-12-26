@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 import judge
-from update_readme import START, END, SAMPLE_START, SAMPLE_END
+from update_readme import render, START, END, SAMPLE_START, SAMPLE_END
 
 
 ITEM = {'source': 'rel:o/r', 'key': '1', 'title': 'release', 'url': 'https://github.com/o/r/releases/1'}
@@ -22,6 +22,32 @@ def result(status='complete'):
 
 
 class Judge(unittest.TestCase):
+    def test_latest_three_follow_detection_then_event_time(self):
+        times = [
+            ('2026-12-01T10:00:00+09:00', None),
+            ('2026-12-01T03:00:00Z', '2026-12-01T01:00:00Z'),
+            ('2026-12-01T12:00:00+09:00', '2026-12-01T02:00:00Z'),
+            ('2026-12-01T04:00:00Z', None),
+            (None, None),
+        ]
+        items = [dict(ITEM, key=str(i), title=f'item-{i}', fetched=f, event_time=e)
+                 for i, (f, e) in enumerate(times)]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'items.jsonl'
+            path.write_text(''.join(json.dumps(it) + '\n' for it in items))
+            selected = judge.pending_items(path, {}, newest_first=True)
+            self.assertEqual([it['key'] for it in selected], ['3', '2', '1', '0', '4'])
+        data = result()
+        data['candidates'] = [dict(data['candidates'][0], id=judge.identity(it))
+                              for it in items]
+        summary, detail, _ = judge.render_reports(data, items, 'run', judge.datetime.now(judge.JST))
+        page = render(SAMPLE_START + SAMPLE_END + START + END, START + summary + END)
+        sample = page.split(SAMPLE_END)[0]
+        self.assertEqual([line.split(']')[0] for line in sample.splitlines()
+                          if line.startswith('| New [')],
+                         ['| New [item-3', '| New [item-2', '| New [item-1'])
+        self.assertLess(detail.index('New · item-3'), detail.index('New · item-2'))
+
     def test_japanese_punctuation_is_not_part_of_link(self):
         text = '[事実] 更新（https://github.com/o/r/pull/123、取得日2026-12-03）。'
         rendered = judge.prose(text)

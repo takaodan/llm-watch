@@ -170,7 +170,7 @@ def format_item_block(idx: int, item: dict) -> str:
     title = item.get("title", "(no title)")
     url = item.get("url", "")
     event_jst = format_jst(item.get("event_time"))
-    return f"{idx}. **[{kind}]** {title}\n   - URL: {url}\n   - 発生: {event_jst}"
+    return f"{idx}. **[{kind}]** {title}\n   - URL: {url}\n   - 発生日時: {event_jst}"
 
 
 def _fetch_text(url: str, headers: dict[str, str] | None = None, timeout: int = 15) -> str:
@@ -219,7 +219,7 @@ def enrich_item(item: dict) -> dict:
                 except Exception:
                     # リリース報告は詳細がない場合も多いため、取得できなくてもエラー表示しない
                     return {"facts": facts, "excerpt": excerpt}
-                facts.append(f"Pre-release: {'はい' if data.get('prerelease') else 'いいえ'}")
+                facts.append(f"プレリリース: {'はい' if data.get('prerelease') else 'いいえ'}")
                 if data.get("name"):
                     facts.append(f"リリース名: {data['name']}")
                 excerpt = _clip_text(data.get("body") or "")
@@ -232,13 +232,13 @@ def enrich_item(item: dict) -> dict:
                 state = "merged" if data.get("merged") else data.get("state", "不明")
                 if data.get("draft"):
                     state += " (draft)"
-                facts.append(f"PR状態: {state}")
+                facts.append(f"PRの状態: {state}")
                 labels = [lb.get("name", "") for lb in data.get("labels", []) if lb.get("name")]
                 if labels:
                     facts.append(f"ラベル: {', '.join(labels[:8])}")
                 if "changed_files" in data:
                     facts.append(
-                        f"変更規模: {data.get('changed_files')} files "
+                        f"変更ファイル数: {data.get('changed_files')}件 "
                         f"(+{data.get('additions', 0)} / -{data.get('deletions', 0)})"
                     )
                 excerpt = _clip_text(data.get("body") or "")
@@ -249,8 +249,8 @@ def enrich_item(item: dict) -> dict:
             if summary.get("license_tags"):
                 facts.append(f"ライセンス: {', '.join(summary['license_tags'])}")
             if summary.get("safetensors_total_params") != "未確認":
-                facts.append(f"パラメータ数(safetensors): {summary['safetensors_total_params']:,}")
-            facts.append(f"GGUF同梱: {'あり' if summary.get('gguf_in_repo') else 'なし'}")
+                facts.append(f"パラメータ数（safetensors）: {summary['safetensors_total_params']:,}")
+            facts.append(f"GGUFファイルの同梱: {'あり' if summary.get('gguf_in_repo') else 'なし'}")
             if raw_model.get("pipeline_tag"):
                 facts.append(f"用途: {raw_model['pipeline_tag']}")
             readme_url = f"https://huggingface.co/{key}/raw/main/README.md"
@@ -373,7 +373,7 @@ def build_judgment_post_body(entry: dict, max_chars: int = DEFAULT_JUDGMENT_MAX_
         f"### {icon} [{decision}] {title} ({kind})",
         "",
         f"- URL: {url}" if url else f"- ID: {entry.get('id', '')}",
-        f"- 発生: {event_jst}" + (f" / 検証: {run_id}" if run_id else ""),
+        f"- 発生日時: {event_jst}" + (f" / 検証: {run_id}" if run_id else ""),
     ]
 
     if decision == "対象外":
@@ -405,7 +405,7 @@ def build_judgment_post_body(entry: dict, max_chars: int = DEFAULT_JUDGMENT_MAX_
         lines.append(f"- **未確認**: {' ／ '.join(unknowns)}")
 
     if next_act:
-        lines.append(f"- **次の確認**: {next_act}")
+        lines.append(f"- **次に確認すること**: {next_act}")
 
     sources = [s.get("url", "") for s in entry.get("sources", []) if isinstance(s, dict) and s.get("url")]
     if sources:
@@ -433,8 +433,8 @@ def build_single_item_body(item: dict, detail: dict | None = None, max_chars: in
         f"### [{kind}] {title}",
         "",
         f"- URL: {url}",
-        f"- 発生: {event_jst}",
-        f"- 検知: {fetched_jst}",
+        f"- 発生日時: {event_jst}",
+        f"- 検知日時: {fetched_jst}",
     ]
     if detail:
         for f in detail.get("facts", []):
@@ -456,7 +456,7 @@ def build_post_bodies(fetched_at: str | None, items: list[dict], max_chars: int 
 
     fetched_jst = format_jst(fetched_at)
     base_title = f"LLM Watch 新着ニュース ({fetched_jst} / {len(items)}件)"
-    intro = "クローラーが以下の新着を検知しました。要約・一次確認をお願いします。"
+    intro = "クローラーが以下の新着を検知しました。内容の要約と一次情報の確認をお願いします。"
 
     blocks = [format_item_block(idx, it) for idx, it in enumerate(items, 1)]
 

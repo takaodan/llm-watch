@@ -275,7 +275,7 @@ class TestPostChatbotHttpFlow(unittest.TestCase):
                 "key": "999",
             })
             self.assertTrue(any("open (draft)" in f for f in detail["facts"]))
-            self.assertTrue(any("4 files (+120 / -15)" in f for f in detail["facts"]))
+            self.assertTrue(any("変更ファイル数: 4件 (+120 / -15)" in f for f in detail["facts"]))
             self.assertIn("Implements new parser.", detail["excerpt"])
 
         # arXiv

@@ -4,6 +4,14 @@ from update_readme import START, END, render, sample_rows
 
 
 class UpdateReadme(unittest.TestCase):
+    def test_short_sample(self):
+        header = '| 新着 | 判定 |\n| --- | --- |\n'
+        for n in (1, 2):
+            table = header + '| New [記事](https://example.com) | 保留 |\n' * n
+            self.assertEqual(sample_rows(table), table.strip())
+        with self.assertRaises(ValueError):
+            sample_rows(header)
+
     def test_dated_sample(self):
         report = '| 2026-12-21 10:30:53 | 根拠 | 入力 |\n| 新着 | 判定 |\n| --- | --- |\n'
         report += '| New [記事](https://example.com) | 保留 |\n' * 5

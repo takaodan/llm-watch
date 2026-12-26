@@ -30,18 +30,19 @@ def section(text):
 
 
 def sample_rows(report):
+    """Take up to three rows, already ordered by detection time in judge.render_reports."""
     lines = report.splitlines()
     for index, line in enumerate(lines):
         if line.startswith('|') and '新着' in line and '判定' in line:
             rows = []
-            for candidate in lines[index:index + 8]:
+            for candidate in lines[index:index + 5]:
                 if candidate.startswith('|'):
                     rows.append(candidate)
                 elif rows:
                     break
-            if len(rows) < 4:
-                raise ValueError('検証サマリーにサンプル用の項目が3件ありません')
-            table = '\n'.join(rows[:5])
+            if len(rows) < 3:
+                raise ValueError('検証サマリーに新着の行がありません')
+            table = '\n'.join(rows)
             stamp = re.search(r'^\| (\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}) \|', report, re.M)
             if not stamp:
                 return table

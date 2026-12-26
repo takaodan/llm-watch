@@ -45,6 +45,24 @@ def identity(item):
     return item['source'] + '|' + item['key']
 
 
+def item_time(value):
+    if not value:
+        return None
+    try:
+        stamp = datetime.fromisoformat(value.replace('Z', '+00:00'))
+    except (AttributeError, TypeError, ValueError):
+        return None
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=timezone.utc)
+
+
+def newest_items(items):
+    # A collection run shares one fetched timestamp across all sources.
+    earliest = datetime.min.replace(tzinfo=timezone.utc)
+    return sorted(items, key=lambda it: (item_time(it.get('fetched')) or earliest,
+                                         item_time(it.get('event_time')) or earliest),
+                  reverse=True)
+
+
 def pending_items(items_path, reviewed, since_hours=None, newest_first=False, now=None):
     unique = {}
     if not items_path.exists():
@@ -66,19 +84,11 @@ def pending_items(items_path, reviewed, since_hours=None, newest_first=False, no
         if key in reviewed:
             continue
         if cutoff is not None:
-            fetched_raw = item.get('fetched')
-            if not fetched_raw:
-                continue
-            fetched_dt = datetime.fromisoformat(fetched_raw.replace('Z', '+00:00'))
-            if fetched_dt.tzinfo is None:
-                fetched_dt = fetched_dt.replace(tzinfo=timezone.utc)
-            if fetched_dt < cutoff:
+            fetched_dt = item_time(item.get('fetched'))
+            if fetched_dt is None or fetched_dt < cutoff:
                 continue
         unique[key] = item
-    items = list(unique.values())
-    if newest_first:
-        items.reverse()
-    return items
+    return newest_items(unique.values()) if newest_first else list(unique.values())
 
 
 def validate_result(result, items):
@@ -154,16 +164,21 @@ def brief(text, limit):
 
 def render_reports(result, items, run_id, now):
     index = {identity(it): it for it in items}
-    candidates = result['candidates']
+    by_id = {c['id']: c for c in result['candidates']}
+    candidates = [by_id[identity(it)] for it in newest_items(items)]
     complete = sum(c['verification_status'] == 'complete' for c in candidates)
     counts = [sum(c['decision'] == d for c in candidates) for d in DECISIONS]
     stamps = [s['checked_at'] for c in candidates for s in c['sources']]
     evidence = max((datetime.fromisoformat(t.replace('Z', '+00:00')) for t in stamps), default=None)
-    input_times = [datetime.fromisoformat(it['fetched'].replace('Z', '+00:00')) for it in items if it.get('fetched')]
+    input_times = [stamp for it in items if (stamp := item_time(it.get('fetched')))]
     input_time = max(input_times).astimezone(JST).isoformat() if input_times else '未記録'
-    summary = ['## 最新の検証', '', '| 表示更新（JST） | 根拠確認（JST） | 入力の検知（JST） |', '| --- | --- | --- |',
+    status_line = f'検証完了 {complete}件 ／ 検証不能 {len(candidates)-complete}件。'
+    if complete < len(candidates):
+        status_line += ('検証できなかった候補は、次回以降の抽出条件を満たす場合に再試行します。'
+                        f'{MAX_CONSECUTIVE_FAILURES}回連続で失敗を記録した候補は除外します。')
+    summary = ['## 最新の検証', '', '| レポート更新日時（JST） | 出典の最終確認日時（JST） | 最新の検知日時（JST） |', '| --- | --- | --- |',
                f'| {now:%Y-%m-%d %H:%M:%S} | {evidence.astimezone(JST).isoformat() if evidence else "未確認"} | {input_time} |', '',
-               f'検証完了 {complete}件 ／ 検証不能 {len(candidates)-complete}件。検証不能の候補は次回再試行します。', '',
+               status_line, '',
                '| 要検討 | 要実測 | 保留 | 対象外 |', '| :---: | :---: | :---: | :---: |',
                '| ' + ' | '.join(f'{n}件' for n in counts) + ' |', '', prose(result['summary']), '',
                '| 新着 | 更新内容 | 判定 | 評価環境 |', '| --- | --- | --- | --- |']
@@ -173,7 +188,7 @@ def render_reports(result, items, run_id, now):
         if c['verification_status'] == 'failed':
             status += '（検証不能）'
         summary.append(f"| New [{md(it['title'])}]({safe_url(it['url'])}) | {brief(c['change'], 140)} | {status} | {brief(c['environment'], 100)} |")
-    summary += ['', '> [!NOTE]', '> 投稿者の測定・第三者による再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。', '',
+    summary += ['', '> [!NOTE]', '> 投稿者の測定・第三者による再現・利用者の実測を区別します。「要検討」は、採用の決定や性能の優位性を示すものではありません。', '',
                 f'**[詳細レポート](judgments/{run_id}/README.md)**', '']
     for c in candidates:
         if c['unknowns']:
@@ -185,15 +200,15 @@ def render_reports(result, items, run_id, now):
                    '### A. 更新内容と判定', '', prose(c['change']), '', '**判定理由：** ' + prose(c['reason']), '',
                    '**評価環境：** ' + prose(c['environment']), '', '### B. 性能報告と再現状況', '']
         detail += ['- ' + prose(x) for x in c['claims']] or ['未確認']
-        detail += ['', '### C. 負の情報', '']
-        detail += ['- ' + prose(x) for x in c['negative']] or ['今回確認した範囲では該当情報なし。網羅的な不存在の確認ではありません。']
+        detail += ['', '### C. 不具合・制約・注意点', '']
+        detail += ['- ' + prose(x) for x in c['negative']] or ['今回確認した範囲では、該当する情報は見つかりませんでした。']
         detail += ['', '### D. 未確認事項', '']
-        detail += ['- ' + prose(x) for x in c['unknowns']] or ['追加の未確認事項の記載なし。']
-        detail += ['', '### E. 次の確認', '', prose(c['next_action']), '', '### 出典', '']
+        detail += ['- ' + prose(x) for x in c['unknowns']] or ['このほかに未確認事項の記載はありません。']
+        detail += ['', '### E. 次に確認すること', '', prose(c['next_action']), '', '### 出典', '']
         for source in c['sources']:
             detail += [f"- [{md(source['url'])}]({safe_url(source['url'])}) · 確認 {md(source['checked_at'])} — {prose(source['finding'])}"]
         detail.append('')
-    detail += ['## 入力と記録', '', '[入力](input.json) · [メタデータ取得](verify.jsonl) · [プロンプト](prompt.txt) · [検証結果JSON](result.json) · [実行記録](manifest.json)', '']
+    detail += ['## 検証データと実行記録', '', '[入力データ](input.json) · [取得したメタデータ](verify.jsonl) · [プロンプト](prompt.txt) · [検証結果（JSON）](result.json) · [実行記録](manifest.json)', '']
     return '\n'.join(summary), '\n'.join(detail), evidence.isoformat() if evidence else None
 
 

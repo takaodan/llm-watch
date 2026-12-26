@@ -158,12 +158,12 @@ def run(cfg, baseline=False, jobs=None):
             new += 1
             if not baseline:
                 lines.append(f"[未検証] {it['title']} / {it['url']} / "
-                             f"発生:{it['event_time'] or '不明'} / 取得:{now} / {it['kind']}")
+                             f"発生日時: {it['event_time'] or '不明'} / 取得日時: {now} / {it['kind']}")
                 new_items.append(dict(it, fetched=now, source=name))
         status.append(f"OK   {name} (取得{len(items)}件, 新規{new}件)")
         time.sleep(cfg.get("sleep_between_sources_sec", 3))
-    body = ("## 0. 取得結果\n" + "\n".join(status) + "\n\n## 1. 新着(各行の先頭ラベルが未検証を示す)\n"
-            + ("\n".join(lines) if lines else ("(baseline実行のため出力なし)" if baseline else "なし")) + "\n")
+    body = ("## 0. 取得結果\n" + "\n".join(status) + "\n\n## 1. 新着情報（未検証）\n"
+            + ("\n".join(lines) if lines else ("`--baseline` を指定したため、新着情報は出力しません。" if baseline else "新着情報はありません。")) + "\n")
     if ok:  # 1つも取得できなかった実行では既読にしない
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / (now.replace(":", "") + ".md")).write_text(body, encoding="utf-8")
