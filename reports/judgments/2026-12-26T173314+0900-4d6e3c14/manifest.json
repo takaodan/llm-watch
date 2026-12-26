@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-12-26T173314+0900-4d6e3c14",
+  "status": "complete",
+  "backend": "codex",
+  "started_at": "2026-12-26T17:33:14.609534+09:00",
+  "candidate_ids": [
+    "pr:vllm-project/vllm|77967",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13719",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13718",
+    "pr:vllm-project/vllm|77958",
+    "pr:ggml-org/llama.cpp|35919"
+  ],
+  "evidence_checked_at": "2026-12-26T08:34:16+00:00",
+  "model": "gpt-6.3-astra",
+  "presentation_updated_at": "2026-12-26T17:35:55.004522+09:00",
+  "input_sha256": "e7770d74a53ab66c330d0dcd391f133805de758279543612a3623b8a0a177019"
+}

@@ -1,0 +1,47 @@
+[
+  {
+    "key": "77967",
+    "title": "[Bugfix][Model Loader] Reject a layerwise reload that misses a stacked-parameter shard",
+    "url": "https://github.com/vllm-project/vllm/pull/77967",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-26T02:48:34Z",
+    "fetched": "2026-12-26T03:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13719",
+    "title": "b13719",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13719",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-26T02:19:39Z",
+    "fetched": "2026-12-26T03:00:01+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13718",
+    "title": "b13718",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13718",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-26T02:04:56Z",
+    "fetched": "2026-12-26T03:00:01+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "77958",
+    "title": "[Bugfix][Tool Parser] Support self-closing DeepSeek DSML invoke tags",
+    "url": "https://github.com/vllm-project/vllm/pull/77958",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-26T01:59:46Z",
+    "fetched": "2026-12-26T03:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "35919",
+    "title": "sycl : support F16 input in POOL_1D and POOL_2D",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/35919",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-26T01:58:28Z",
+    "fetched": "2026-12-26T03:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  }
+]
