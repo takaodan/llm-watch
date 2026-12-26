@@ -1,0 +1,47 @@
+[
+  {
+    "key": "20902",
+    "title": "model/parsers: treat closed undeclared GLM tool calls as literal content",
+    "url": "https://github.com/ollama/ollama/pull/20902",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-25T09:32:27Z",
+    "fetched": "2026-12-25T15:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "77834",
+    "title": "[Bugfix] Use int64 index arithmetic in qkv_padded_fp8_quant Triton kernel",
+    "url": "https://github.com/vllm-project/vllm/pull/77834",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-25T11:15:20Z",
+    "fetched": "2026-12-25T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "77837",
+    "title": "[Docs] Explain the Flat Model interface in vLLM",
+    "url": "https://github.com/vllm-project/vllm/pull/77837",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-25T11:26:06Z",
+    "fetched": "2026-12-25T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "77842",
+    "title": "[Bugfix][Quantization] Handle partial tiles in CUDA AWQ dequantization",
+    "url": "https://github.com/vllm-project/vllm/pull/77842",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-25T12:03:06Z",
+    "fetched": "2026-12-25T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "77843",
+    "title": "[Bugfix][Quantization] Validate CUDA AWQ GEMM groups along the input dimension",
+    "url": "https://github.com/vllm-project/vllm/pull/77843",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-25T12:03:19Z",
+    "fetched": "2026-12-25T15:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  }
+]

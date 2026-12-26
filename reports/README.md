@@ -8,34 +8,34 @@
 
 | 表示更新（JST） | 根拠確認（JST） | 入力の検知（JST） |
 | --- | --- | --- |
-| 2026-12-25 10:31:14 | 2026-12-25T10:30:23+09:00 | 2026-12-25T00:00:01+09:00 |
+| 2026-12-26 10:30:34 | 2026-12-26T10:30:14+09:00 | 2026-12-26T00:00:01+09:00 |
 
 検証完了 5件 ／ 検証不能 0件。検証不能の候補は次回再試行します。
 
 | 要検討 | 要実測 | 保留 | 対象外 |
 | :---: | :---: | :---: | :---: |
-| 2件 | 1件 | 1件 | 1件 |
+| 1件 | 3件 | 1件 | 0件 |
 
-2026-12-25にOllamaのPR 1件とvLLMのPR 3件・リリース1件の計5件を検証しました。vLLMではJuiceFSでの自動チェックポイントプリフェッチ（#77518）、gfx942向けQuark MXFP4 AITERカーネル適用（#77524、Draft）、対応アクセラレータでのRL補助出力コピーのpinned memory化（#77535）がいずれも未マージのオープンPRであり、性能・精度面の報告から要検討または要実測と判定しました。vLLM v0.36.0rc2はリリースページの存在は確認できたものの本文が取得できず保留、Ollama #20879はデスクトップUIの更新確認不具合修正のため対象外としました。
+GitHub APIで全5件の未マージPR（ollama/ollama #20902、vllm-project/vllm #77834/#77837/#77842/#77843）を確認した。vLLMのCUDA/Tritonバグ修正3件（#77834, #77842, #77843）を要実測、OllamaのGLMツールコール修正1件（#20902）を要検討、vLLMのドキュメント追加1件（#77837）を保留とした。
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [app/ui: check for model updates against the server's models](https://github.com/ollama/ollama/pull/20879) | OllamaデスクトップUIのモデル更新確認（modelUpstream）を、アプリ自身のローカルmodelsフォルダではなくサーバーの一覧APIからダイジェストと日付を取得して判定するよう変更するオープンPR（#20554関連、未マージ）。 | 🔴 対象外 | 投稿者環境: Windows (386 build), go test ./app/ui/ ./app/server/ ./app/store/ ./manifest/ (fake registry … |
-| New [\[Feature\]\[Model Loader\] Enable automatic checkpoint prefetch on JuiceFS](https://github.com/vllm-project/vllm/pull/77518) | vLLMのsafetensors_weights_iteratorでfuse.juicefsを認識済みネットワークファイルシステムに追加し、チェックポイント総サイズが利用可能RAMの90%以内に収まる場合にバックグラウンド自動プリフェッチを有効化するオープンPR（未マージ）。 | 🔵 要検討 | 投稿者測定: Kubernetes, NVIDIA L20 48 GB, 128 GiB host RAM, JuiceFS CSI v0.34.0 / juicedata/mount:ce-v1.4… |
-| New [\[ROCm\]\[Quantization\] Run Quark MXFP4 experts on AITER's W4A16 kernel on gfx942](https://github.com/vllm-project/vllm/pull/77524) | ROCm gfx942 (MI300X/MI325X) でVLLM_ROCM_USE_AITER=1時、512 expertsかつAITERにチューニング済み設定があるQuark MXFP4 SiLU expertsにAITER_TRITON_MXFP4_BF16カーネルを適用し… | 🟢 要実測 | 投稿者測定: MI300X 1 GPU, vllm/vllm-openai-rocm:nightly (vLLM g124544149, torch 2.14.0+rocm10.1.0), Qwen3… |
-| New [\[Bugfix\]\[RL\] Use pinned memory for auxiliary output copies on supported accelerators](https://github.com/vllm-project/vllm/pull/77535) | RL向け補助出力（routed expert IDs等）のコピーにおいて、src.is_cudaのみに限定されていたpinned memory割り当てとnon_blocking転送を、pinned memoryをサポートする他アクセラレータへ拡張し、CPU/アクセラレータ混在時の… | 🔵 要検討 | 投稿者測定: Qwen4-35B-A3B BF16, TP=4, vLLM 99330f37 + vLLM-Ascend 60eefc2a, Python 3.12.13, 40 GSM8K prom… |
-| New [v0.36.0rc2](https://github.com/vllm-project/vllm/releases/tag/v0.36.0rc2) | vllm-project/vllm のリリース候補タグ v0.36.0rc2。 | 🟡 保留 | 未確認（リリースノート本文未取得） |
+| New [model/parsers: treat closed undeclared GLM tool calls as literal content](https://github.com/ollama/ollama/pull/20902) | ollama/ollamaのPR #20902（open、未マージ）。GLM46Parser/GLM47Parser/glm53Parserで共有するGLM46Parser.Addにおいて、tools宣言時に未宣言ツール名の閉じた&lt;tool_call&gt;...&lt;/tool_call… | 🔵 要検討 | 対象: ollama/ollama model/parsers（glm-4.6, glm-4.7, glm-5.3向け）。PR本文にOS・Goバージョン・ハードウェア情報の記載なし。 |
+| New [\[Bugfix\] Use int64 index arithmetic in qkv_padded_fp8_quant Triton kernel](https://github.com/vllm-project/vllm/pull/77834) | vllm-project/vllmのPR #77834（open、未マージ）。vllm/kernels/triton/qkv_padded_fp8_quant.pyのポインタオフセット計算をint32からtl.int64へ昇格し、長シーケンスやstride/interleaved… | 🟢 要実測 | RTX 5880 Ada (sm_89), PyTorch 2.15.0+cu132, Triton 3.9.0。バックエンド: CUDA / Triton。 |
+| New [\[Docs\] Explain the Flat Model interface in vLLM](https://github.com/vllm-project/vllm/pull/77837) | vllm-project/vllmのPR #77837（open、未マージ）。vLLMにおけるFlat Modelインターフェースの設計意図・バックエンドごとのKV cache更新やmHC fusionの違いを説明するドキュメントページを追加。3つのASCII図とモデル登録ガイド… | 🟡 保留 | CPU（DeepSeek V4 registry import testおよびドキュメントビルド）。GPUカーネル未実行。 |
+| New [\[Bugfix\]\[Quantization\] Handle partial tiles in CUDA AWQ dequantization](https://github.com/vllm-project/vllm/pull/77842) | vllm-project/vllmのPR #77842（open、未マージ）。CUDA AWQ dequantizerがpartial packed tileを持つ連続FP16重み（例: K=128, N=72, G=64）で誤った値を返す不具合を修正。aligned shape… | 🟢 要実測 | RTX 3050 Laptop (SM86), WSL2, Python 3.12.3, torch 2.14.0+cu130, NVCC 13.0.88。対象: native CUDA AWQ de… |
+| New [\[Bugfix\]\[Quantization\] Validate CUDA AWQ GEMM groups along the input dimension](https://github.com/vllm-project/vllm/pull/77843) | vllm-project/vllmのPR #77843（open、未マージ）。CUDA AWQ GEMMで出力幅Nに対するN % G検証を行っていた不具合を修正し、スケール行数による入力次元Kの均等分割を検証するように変更。64列・128列カーネルのテストを追加。 | 🟢 要実測 | RTX 3050 Laptop (SM86), WSL2, Python 3.12.3, torch 2.14.0+cu130, NVCC 13.0.88。対象: native CUDA AWQ GE… |
 
 > [!NOTE]
 > 投稿者の測定・第三者による再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。
 
-**[詳細レポート](judgments/2026-12-25T103002+0900-fc1505a6/README.md)**
+**[詳細レポート](judgments/2026-12-26T103002+0900-6bd65fe2/README.md)**
 
-- **app/ui: check for model updates against the server's models：** 未確認 — 実サーバー環境でのデスクトップアプリ動作確認／レビュー・マージ・収録リリースの有無
-- **\[Feature\]\[Model Loader\] Enable automatic checkpoint prefetch on JuiceFS：** 未確認 — 第三者による再現の有無／マージ・収録リリースの有無／本PRコミットc878350自体での実環境ベンチマーク
-- **\[ROCm\]\[Quantization\] Run Quark MXFP4 experts on AITER's W4A16 kernel on gfx942：** 未確認 — ROCm/aiter#10157のマージ状況／Qwen3.5-397B実モデル・通信あり環境でのエンドツーエンド性能と精度／第三者による再現の有無
-- **\[Bugfix\]\[RL\] Use pinned memory for auxiliary output copies on supported accelerators：** 未確認 — 現在のmainでの実機性能（診断測定は固定リビジョン99330f37で実施）／第三者による再現の有無／マージ・収録リリースの有無
-- **v0.36.0rc2：** 未確認 — v0.36.0rc2の変更内容・収録PR一覧・破壊的変更の有無／プレリリース扱い・ドラフト解除状態の詳細
+- **model/parsers: treat closed undeclared GLM tool calls as literal content：** 未確認 — テスト実行環境のOS・Goバージョン・ハードウェア詳細／テスト結果の件数・成否ログ／第三者による再現報告の有無／マージ予定・収録リリース番号
+- **\[Bugfix\] Use int64 index arithmetic in qkv_padded_fp8_quant Triton kernel：** 未確認 — int64化によるカーネル実行速度への影響／RTX 5880 Ada以外のGPUアーキテクチャでの動作／第三者による再現報告の有無／マージ予定・収録リリース番号
+- **\[Docs\] Explain the Flat Model interface in vLLM：** 未確認 — マージ予定・ドキュメント公開URL／関連PR（#42770, #44144, #52737）の最新ステータス
+- **\[Bugfix\]\[Quantization\] Handle partial tiles in CUDA AWQ dequantization：** 未確認 — フルビルド・全体テストスイートの結果／RTX 3050 Laptop (SM86)以外のGPUでの動作／第三者による再現報告の有無／マージ予定・収録リリース番号
+- **\[Bugfix\]\[Quantization\] Validate CUDA AWQ GEMM groups along the input dimension：** 未確認 — フルビルド・全体テストスイートの結果／RTX 3050 Laptop (SM86)以外のGPUでの動作／第三者による再現報告の有無／マージ予定・収録リリース番号
 
 <!-- verification-summary:end -->
 
@@ -43,6 +43,7 @@
 
 | 根拠の確認日（JST） | 対象 | 結果 |
 | --- | --- | --- |
+| 2026-12-26 10:30 JST | 5件 | [検証レポート](judgments/2026-12-26T103002+0900-6bd65fe2/README.md) |
 | 2026-12-25 10:30 JST | 5件 | [検証レポート](judgments/2026-12-25T103002+0900-fc1505a6/README.md) |
 | 2026-12-24 10:30 JST | 5件 | [検証レポート](judgments/2026-12-24T103002+0900-762afa5b/README.md) |
 | 2026-12-23 10:30 JST | 5件 | [検証レポート](judgments/2026-12-23T103002+0900-ca453eab/README.md) |
