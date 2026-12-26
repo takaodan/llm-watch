@@ -43,4 +43,4 @@ python3 -m unittest discover -s tests
 for script in run*.sh; do bash -n "$script" || exit 1; done
 ```
 
-[テストCI](../.github/workflows/test.yml) の対象からMarkdownだけの変更は除外される。READMEを編集したときは、最新3件とサマリーの両方で自動更新用の開始・終了コメントを維持する。
+[テストCI](../.github/workflows/test.yml) の対象からMarkdownだけの変更は除外される。ルートのREADMEでは `verification-sample`、検証索引の `reports/README.md` では `verification-summary` の開始・終了コメントを維持する。手動実行とGitHub Actionsは同じ転記処理を使う。

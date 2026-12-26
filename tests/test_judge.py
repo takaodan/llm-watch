@@ -41,7 +41,7 @@ class Judge(unittest.TestCase):
         data['candidates'] = [dict(data['candidates'][0], id=judge.identity(it))
                               for it in items]
         summary, detail, _ = judge.render_reports(data, items, 'run', judge.datetime.now(judge.JST))
-        page = render(SAMPLE_START + SAMPLE_END + START + END, START + summary + END)
+        page = render(SAMPLE_START + SAMPLE_END, START + summary + END)
         sample = page.split(SAMPLE_END)[0]
         self.assertEqual([line.split(']')[0] for line in sample.splitlines()
                           if line.startswith('| New [')],
@@ -69,7 +69,7 @@ class Judge(unittest.TestCase):
             (base/directory).mkdir()
         (base/'prompts/judge.txt').write_text('検証指示')
         (base/'schemas/judgment.schema.json').write_text('{}')
-        (base/'README.md').write_text('手動タイトル\n'+START+'\n旧結果\n'+END+'\n手動説明')
+        (base/'README.md').write_text('手動タイトル\n'+SAMPLE_START+'\n旧結果\n'+SAMPLE_END+'\n手動説明')
         (base/'reports/README.md').write_text('# 検証\n'+START+'\n旧結果\n'+END+'\n\n## 検証履歴\n\n| 日付 | 対象 | 結果 |\n| --- | --- | --- |\n| 過去 | 1件 | 過去の結果 |\n')
         (base/'reports/items.jsonl').write_text(json.dumps(ITEM)+'\n'+json.dumps(ITEM)+'\n')
 
@@ -85,8 +85,11 @@ class Judge(unittest.TestCase):
                 self.assertEqual(judge.run(base, 'codex'), 0)
                 execute.assert_called_once()
             readme = (base/'README.md').read_text()
-            self.assertTrue(readme.startswith('手動タイトル\n'+START))
-            self.assertTrue(readme.endswith(END+'\n手動説明'))
+            self.assertTrue(readme.startswith('手動タイトル\n'+SAMPLE_START))
+            self.assertTrue(readme.endswith(SAMPLE_END+'\n手動説明'))
+            self.assertNotIn('## 最新の検証', readme)
+            self.assertIn('| New [release]', readme)
+            self.assertIn('## 最新の検証', (base/'reports/README.md').read_text())
             self.assertIn('過去の結果', (base/'reports/README.md').read_text())
             self.assertIn(judge.identity(ITEM), json.loads((base/'state/reviewed.json').read_text())['reviewed'])
 
@@ -156,10 +159,6 @@ class Judge(unittest.TestCase):
     def test_gemini_backend_runs_and_records_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); self.setup_base(base)
-            (base/'README.md').write_text(
-                '手動タイトル\n' + START + '\n旧結果\n' + END + '\n'
-                + SAMPLE_START + '\n旧サンプル\n' + SAMPLE_END + '\n手動説明'
-            )
             items = [dict(ITEM, key=str(i), title=f'release-{i}', url=f'https://github.com/o/r/releases/{i}')
                      for i in (1, 2, 3)]
             (base/'reports/items.jsonl').write_text('\n'.join(json.dumps(it) for it in items) + '\n')
@@ -199,10 +198,6 @@ class Judge(unittest.TestCase):
     def test_agy_backend_runs_with_structured_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); self.setup_base(base)
-            (base/'README.md').write_text(
-                '手動タイトル\n' + START + '\n旧結果\n' + END + '\n'
-                + SAMPLE_START + '\n旧サンプル\n' + SAMPLE_END + '\n手動説明'
-            )
             items = [dict(ITEM, key=str(i), title=f'release-{i}', url=f'https://github.com/o/r/releases/{i}')
                      for i in (1, 2, 3)]
             (base/'reports/items.jsonl').write_text('\n'.join(json.dumps(it) for it in items) + '\n')
@@ -255,10 +250,6 @@ class Judge(unittest.TestCase):
     def test_consecutive_failures_auto_skip_after_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); self.setup_base(base)
-            (base/'README.md').write_text(
-                '手動タイトル\n' + START + '\n旧結果\n' + END + '\n'
-                + SAMPLE_START + '\n旧サンプル\n' + SAMPLE_END + '\n手動説明'
-            )
             items = [dict(ITEM, key=str(i), title=f'release-{i}', url=f'https://github.com/o/r/releases/{i}')
                      for i in (1, 2, 3)]
             (base/'reports/items.jsonl').write_text('\n'.join(json.dumps(it) for it in items) + '\n')

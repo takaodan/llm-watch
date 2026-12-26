@@ -31,7 +31,7 @@ git worktree add --track -b reports state/reports-worktree origin/reports
 
 定期検証では直近24時間の未検証候補を新しい順に最大5件選ぶ。期間外の候補は自動では消化しない。手動実行は既定で期間制限なし、最大20件。対象がなければCLIを起動しない。
 
-公開対象は `reports` ブランチの検証索引と今回の実行結果6ファイル。[GitHub Actions](../.github/workflows/sync-readme.yml) が索引から `main` のREADMEに最新3件とサマリーを転記する。
+公開対象は `reports` ブランチの検証索引と今回の実行結果6ファイル。[GitHub Actions](../.github/workflows/sync-readme.yml) が索引から `main` のREADMEに新着表の先頭3件までと更新日時を転記する。検証サマリー全文と履歴は `reports/README.md` に残す。
 
 ## 障害時の確認
 
