@@ -50,7 +50,7 @@
 
 ### 前提環境
 
-- Python 3（テスト環境は3.12.3）
+- Python 3.10以上（Linux環境）
 - Linux、macOS、またはWSL2などのBash環境
 - 検証を実行する場合は利用するCLI（Antigravity CLI `agy`／Gemini CLI／Codex CLI）のインストールと認証
 - Pythonの外部パッケージ依存はありません。標準ライブラリを使用します。
@@ -73,6 +73,8 @@ export CODEX_BIN="/path/to/codex"
 
 検知スクリプトは`GITHUB_TOKEN`を環境変数から読み込みます。継続運用ではトークンをスクリプトやGit管理対象ファイルに直接書かず、適切な権限の環境ファイルなどから読み込んでください。既定の検証バックエンドは`config.json`の`judge_backend`（現在`agy`）で設定でき、`--backend`オプションや環境変数`LLM_WATCH_JUDGE_BACKEND`で差し替え可能です。
 
+モデルは `--model`、バックエンド別の環境変数（`AGY_MODEL`、`CODEX_MODEL`、`GEMINI_MODEL`）、`config.json` の `judge_models` の順に選びます。未指定または設定値が `null` の場合は各CLIの既定値を使います。
+
 ## 実行方法
 
 ```bash
@@ -91,7 +93,7 @@ export CODEX_BIN="/path/to/codex"
 ./run_judge.sh --backend gemini --model gemini-2.5-pro
 ```
 
-候補がない場合、検証ジョブは検証CLIを起動しません。1回の処理件数は手動実行の既定で最大20件です。`./run_judge.sh --limit 5`のように上限を指定できます。失敗した候補は未処理として残り、次回に再試行します。
+候補がない場合、検証ジョブは検証CLIを起動しません。1回の処理件数は手動実行の既定で最大20件です。`./run_judge.sh --limit 5`のように上限を指定できます。検証に失敗した候補は、次回以降も抽出条件を満たす場合に再試行します。部分成功の回で同じ候補の失敗を3回連続で記録すると、自動で除外します。全件失敗時は既読状態も失敗回数も更新しません。
 
 ### 日次検証と公開
 
@@ -131,9 +133,11 @@ Git の fetch と push は各120秒でタイムアウトします。リモート
 
 ## ファイル構成
 
+[変更前後のファイル構成と機能の分担](docs/refactoring.md#変更前後のファイル構成)を図で比較できます。[回帰テストの手順](docs/refactoring.md#回帰テスト)も参照してください。
+
 | パス | 役割 | 更新タイミング |
 | --- | --- | --- |
-| `config.json` | 監視ソースと既定の検証バックエンド（`judge_backend` / `judge_model`） | 手動編集 |
+| `config.json` | 監視ソースと既定の検証バックエンド（`judge_backend` / `judge_models`） | 手動編集 |
 | `detect.py` / `run.sh` | 外部ソースから候補を収集 | 検知実行時 |
 | `judge.py` / `run_judge.sh` | 未検証候補の抽出、検証CLI（`agy`／`gemini`／`codex`）による検証、出力チェック | 検証実行時 |
 | `run_judge_cron.sh` | 毎日10:30のcron検証（`agy`・最大5件）とレポート成果物のみの自動commit・push | cron実行時 |

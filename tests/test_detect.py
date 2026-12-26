@@ -1,9 +1,11 @@
 # 注意: フィクスチャは私(AI)が仕様の記憶から作った合成データ。実サービスの応答そのものではない。
-import json, os, sys, tempfile, unittest
+import json
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-tmp = tempfile.mkdtemp()
-os.environ["LLM_WATCH_HOME"] = tmp
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import detect  # noqa: E402
 import verify  # noqa: E402
@@ -45,9 +47,12 @@ class Parse(unittest.TestCase):
 
 class Run(unittest.TestCase):
     def setUp(self):
-        for p in [detect.STATE, detect.OUT / "latest.md", detect.OUT / "items.jsonl"]:
-            if p.exists():
-                p.unlink()
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        base = Path(temp.name)
+        paths = patch.multiple(detect, STATE=base / 'state/seen.json', OUT=base / 'reports')
+        paths.start()
+        self.addCleanup(paths.stop)
         self.items = [{"key": "k1", "title": "t1", "url": "u", "kind": "K", "event_time": "e"}]
         self.cfg = {"sleep_between_sources_sec": 0}
 

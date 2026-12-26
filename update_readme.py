@@ -8,6 +8,8 @@ import re
 import tempfile
 from urllib.parse import urlsplit
 
+from llm_watch.models import DECISION_ICONS
+
 BLOB_URL = 'https://github.com/takaodan/llm-watch/blob'
 PROGRAM_URL = f'{BLOB_URL}/main/README.md'
 REPORTS_URL = f'{BLOB_URL}/reports'
@@ -16,7 +18,6 @@ END = '<!-- verification-summary:end -->'
 SAMPLE_START = '<!-- verification-sample:start -->'
 SAMPLE_END = '<!-- verification-sample:end -->'
 BASE = Path(__file__).resolve().parent
-DECISION_ICONS = {'要検討': '🔵', '要実測': '🟢', '保留': '🟡', '対象外': '🔴'}
 
 
 def section(text):

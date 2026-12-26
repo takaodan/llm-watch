@@ -6,6 +6,7 @@
   python3 detect.py --baseline  現在の一覧を既読にするだけ(初回の洪水を避ける)
 """
 import argparse
+import fcntl
 import json
 import os
 import sys
@@ -16,6 +17,9 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 from pathlib import Path
+
+from llm_watch.models import identity
+from llm_watch.storage import write_json
 
 BASE = Path(os.environ.get("LLM_WATCH_HOME", str(Path.home() / "projects" / "llm-watch")))
 STATE = BASE / "state" / "seen.json"
@@ -130,50 +134,51 @@ def build_jobs(cfg):
     return jobs
 
 
-def save_json_atomic(path, obj):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
-    os.replace(tmp, path)
-
-
 def run(cfg, baseline=False, jobs=None):
+    """取得開始から既読状態の保存までを同じロックで保護する。"""
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    with (STATE.parent / "detect.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return collect(cfg, baseline, jobs)
+
+
+def collect(cfg, baseline, jobs):
     seen = set(json.loads(STATE.read_text(encoding="utf-8"))) if STATE.exists() else set()
     jobs = jobs if jobs is not None else build_jobs(cfg)
     now = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    status, lines, new_items, ok = [], [], [], 0
-    for name, fn in jobs:
+    status, lines, new_items, successful_sources = [], [], [], 0
+    for name, fetch_items in jobs:
         try:
-            items = fn()
+            items = fetch_items()
         except Exception as e:  # noqa: BLE001
             status.append(f"FAIL {name}: {e}")
             continue
-        ok += 1
-        new = 0
-        for it in items:
-            k = f"{name}|{it['key']}"
-            if k in seen:
+        successful_sources += 1
+        new_count = 0
+        for item in items:
+            candidate_id = identity({"source": name, "key": item["key"]})
+            if candidate_id in seen:
                 continue
-            seen.add(k)
-            new += 1
+            seen.add(candidate_id)
+            new_count += 1
             if not baseline:
-                lines.append(f"[未検証] {it['title']} / {it['url']} / "
-                             f"発生日時: {it['event_time'] or '不明'} / 取得日時: {now} / {it['kind']}")
-                new_items.append(dict(it, fetched=now, source=name))
-        status.append(f"OK   {name} (取得{len(items)}件, 新規{new}件)")
+                lines.append(f"[未検証] {item['title']} / {item['url']} / "
+                             f"発生日時: {item['event_time'] or '不明'} / 取得日時: {now} / {item['kind']}")
+                new_items.append(dict(item, fetched=now, source=name))
+        status.append(f"OK   {name} (取得{len(items)}件, 新規{new_count}件)")
         time.sleep(cfg.get("sleep_between_sources_sec", 3))
     body = ("## 0. 取得結果\n" + "\n".join(status) + "\n\n## 1. 新着情報（未検証）\n"
             + ("\n".join(lines) if lines else ("`--baseline` を指定したため、新着情報は出力しません。" if baseline else "新着情報はありません。")) + "\n")
-    if ok:  # 1つも取得できなかった実行では既読にしない
+    if successful_sources:  # 1つも取得できなかった実行では既読にしない
         OUT.mkdir(parents=True, exist_ok=True)
         (OUT / (now.replace(":", "") + ".md")).write_text(body, encoding="utf-8")
         (OUT / "latest.md").write_text(body, encoding="utf-8")
         if new_items:
             with (OUT / "items.jsonl").open("a", encoding="utf-8") as f:
-                for it in new_items:
-                    f.write(json.dumps(it, ensure_ascii=False) + "\n")
-        save_json_atomic(STATE, sorted(seen))
-    return body, ok
+                for item in new_items:
+                    f.write(json.dumps(item, ensure_ascii=False) + "\n")
+        write_json(STATE, sorted(seen))
+    return body, successful_sources
 
 
 def main():
@@ -181,7 +186,10 @@ def main():
     ap.add_argument("--baseline", action="store_true")
     args = ap.parse_args()
     cfg = json.loads((BASE / "config.json").read_text(encoding="utf-8"))
-    body, ok = run(cfg, baseline=args.baseline)
+    try:
+        body, ok = run(cfg, baseline=args.baseline)
+    except BlockingIOError:
+        ap.exit(3, "検知ジョブが実行中です。\n")
     print(body)
     sys.exit(0 if ok else 1)
 

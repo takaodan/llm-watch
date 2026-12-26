@@ -678,7 +678,7 @@ A〜Eの判断結果をresult.txtに、対象ID・確認日・未確認事項を
 
 ### 20.1 検証バックエンドの差し替え対応
 
-`judge.py` のモデル呼び出し部分をバックエンド抽象化（`BACKEND_RUNNERS`）し、以下の 3 系統を差し替えて運用できるようにした。
+`judge.py` のモデル呼び出しを `llm_watch/backends.py` の `BACKEND_RUNNERS` に集約し、以下の 3 系統を差し替えて運用できるようにした。
 
 - `agy`（Antigravity CLI、`--output-format json` + `--json-schema` で `structured_output` を取得。`~/.gemini/bin/agy` を自動検出）
 - `gemini`（Gemini CLI、`--skip-trust --output-format json` で `response` から JSON を抽出）
@@ -687,7 +687,7 @@ A〜Eの判断結果をresult.txtに、対象ID・確認日・未確認事項を
 バックエンドおよびモデルの解決優先順位は次のとおり。
 
 - バックエンド: `--backend` 引数 > 環境変数 `LLM_WATCH_JUDGE_BACKEND` > `config.json` の `judge_backend`（現在 `agy`） > `codex`
-- モデル: `--model` 引数 > 環境変数 `AGY_MODEL` / `GEMINI_MODEL` / `CODEX_MODEL` > `config.json` の `judge_model` > CLI 既定
+- モデル: `--model` 引数 > 環境変数 `AGY_MODEL` / `GEMINI_MODEL` / `CODEX_MODEL` > `config.json` の `judge_models` 内の該当バックエンド > CLI 既定
 - バイナリ: 環境変数 `AGY_BIN` / `GEMINI_BIN` / `CODEX_BIN` > `PATH`（`agy` は `~/.gemini/bin/agy` へフォールバック）
 - 実行記録 `manifest.json` には使用した `backend`（指定時は `model`）を記録し、後続の比較・追跡ができるようにした。
 
