@@ -1,6 +1,11 @@
 # LLM Watch
 
-GitHubのリリースとPR、Hugging Faceの新着モデル、arXivの論文を収集し、一次情報に基づいて変更点と評価条件をまとめます。投稿者の測定、第三者による再現、利用者による実測を区別します。
+LLM Watchは、LLMと推論ランタイムの更新を追い、追加調査や実機評価の価値がある候補を日次レポートにまとめます。
+
+- **収集対象**　GitHubでは llama.cpp・vLLM・Ollama のリリースと、タイトルに `support`・`model`・`quant` のいずれかを含むPRを追います。Hugging Faceでは指定した組織の新着モデル、arXivでは小型言語モデルや量子化に関する論文を収集します。
+- **検証の観点**　公式リポジトリや論文、ライセンス原文を照合し、出力品質・推論速度・メモリ使用量への影響、新機能や不具合修正の内容、利用条件を確認します。性能の報告には評価環境を添え、投稿者の測定、第三者による再現、利用者による実測を区別します。
+
+🔵 要検討（追加調査の価値あり） · 🟢 要実測（性能・動作の確認が必要） · 🟡 保留（情報不足） · 🔴 対象外
 
 [検証履歴と詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/README.md) · [運用と復旧](docs/operations.md) · [構成図とテスト](docs/refactoring.md)
 
@@ -19,8 +24,6 @@ GitHubのリリースとPR、Hugging Faceの新着モデル、arXivの論文を�
 | New [b13718](https://github.com/ggml-org/llama.cpp/releases/tag/b13718) | \[事実\] llama.cpp b13718はSYCLのGGML_OP_FLASH_ATTN_EXTでkv_rows（src\[5\]）に対応。PR #33487はマージ済み。 | 🟢 要実測 | \[事実\] 投稿者はIntel Arc Pro B70、SYCL、Muse-Glimmer-30B Q6_K_L、llama-benchの-fa 1で評価し、mtp-benchではDFlash2を併用。… |
 
 <!-- verification-sample:end -->
-
-🔵 要検討（追加調査の価値あり） · 🟢 要実測（性能・動作の確認が必要） · 🟡 保留（情報不足） · 🔴 対象外
 
 ## ローカルで試す
 
