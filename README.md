@@ -15,13 +15,13 @@
 
 <!-- verification-sample:start -->
 
-<p align="right">Updated 2026-12-26 10:30:34（JST）</p>
+<p align="right">Updated 2026-12-26 17:35:55（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [model/parsers: treat closed undeclared GLM tool calls as literal content](https://github.com/ollama/ollama/pull/20902) | ollama/ollamaのPR #20902（open、未マージ）。GLM46Parser/GLM47Parser/glm53Parserで共有するGLM46Parser.Addにおいて、tools宣言時に未宣言ツール名の閉じた&lt;tool_call&gt;...&lt;/tool_call… | 🔵 要検討 | 対象: ollama/ollama model/parsers（glm-4.6, glm-4.7, glm-5.3向け）。PR本文にOS・Goバージョン・ハードウェア情報の記載なし。 |
-| New [\[Bugfix\] Use int64 index arithmetic in qkv_padded_fp8_quant Triton kernel](https://github.com/vllm-project/vllm/pull/77834) | vllm-project/vllmのPR #77834（open、未マージ）。vllm/kernels/triton/qkv_padded_fp8_quant.pyのポインタオフセット計算をint32からtl.int64へ昇格し、長シーケンスやstride/interleaved… | 🟢 要実測 | RTX 5880 Ada (sm_89), PyTorch 2.15.0+cu132, Triton 3.9.0。バックエンド: CUDA / Triton。 |
-| New [\[Docs\] Explain the Flat Model interface in vLLM](https://github.com/vllm-project/vllm/pull/77837) | vllm-project/vllmのPR #77837（open、未マージ）。vLLMにおけるFlat Modelインターフェースの設計意図・バックエンドごとのKV cache更新やmHC fusionの違いを説明するドキュメントページを追加。3つのASCII図とモデル登録ガイド… | 🟡 保留 | CPU（DeepSeek V4 registry import testおよびドキュメントビルド）。GPUカーネル未実行。 |
+| New [\[Bugfix\]\[Model Loader\] Reject a layerwise reload that misses a stacked-parameter shard](https://github.com/vllm-project/vllm/pull/77967) | \[事実\] vLLMのレイヤー単位の重み再読み込みで、結合パラメータの構成要素が欠けている場合にValueErrorを送出する修正案。PRは未マージ。 | 🔵 要検討 | \[事実\] 投稿者はmacOSのローカル補助プラグインを使用し、CUDA_VISIBLE_DEVICES=""、VLLM_TARGET_DEVICE=cpu、HF_HUB_OFFLINE=1でpytes… |
+| New [b13719](https://github.com/ggml-org/llama.cpp/releases/tag/b13719) | \[事実\] llama.cpp b13719は、SYCLのFlash Attentionで共有マスクを走査する際にsequence % ne33を使う修正を収録。PR #35355はマージ済み。 | 🟢 要実測 | \[事実\] Intel Arc Pro B70（Battlemage BMG-G31）、oneAPI 2026.2、Ubuntu 24.04、kernel 6.17、SYCL0でFLASH_ATTN_E… |
+| New [b13718](https://github.com/ggml-org/llama.cpp/releases/tag/b13718) | \[事実\] llama.cpp b13718はSYCLのGGML_OP_FLASH_ATTN_EXTでkv_rows（src\[5\]）に対応。PR #33487はマージ済み。 | 🟢 要実測 | \[事実\] 投稿者はIntel Arc Pro B70、SYCL、Muse-Glimmer-30B Q6_K_L、llama-benchの-fa 1で評価し、mtp-benchではDFlash2を併用。… |
 
 <!-- verification-sample:end -->
 
@@ -152,36 +152,36 @@ Git の fetch と push は各120秒でタイムアウトします。リモート
 
 ## 最新の検証
 
-| 表示更新（JST） | 根拠確認（JST） | 入力の検知（JST） |
+| レポート更新日時（JST） | 出典の最終確認日時（JST） | 最新の検知日時（JST） |
 | --- | --- | --- |
-| 2026-12-26 10:30:34 | 2026-12-26T10:30:14+09:00 | 2026-12-26T00:00:01+09:00 |
+| 2026-12-26 17:35:55 | 2026-12-26T17:34:16+09:00 | 2026-12-26T12:00:01+09:00 |
 
-検証完了 5件 ／ 検証不能 0件。検証不能の候補は次回再試行します。
+検証完了 5件 ／ 検証不能 0件。
 
 | 要検討 | 要実測 | 保留 | 対象外 |
 | :---: | :---: | :---: | :---: |
-| 1件 | 3件 | 1件 | 0件 |
+| 3件 | 2件 | 0件 | 0件 |
 
-GitHub APIで全5件の未マージPR（ollama/ollama #20902、vllm-project/vllm #77834/#77837/#77842/#77843）を確認した。vLLMのCUDA/Tritonバグ修正3件（#77834, #77842, #77843）を要実測、OllamaのGLMツールコール修正1件（#20902）を要検討、vLLMのドキュメント追加1件（#77837）を保留とした。
+\[事実\] llama.cppはSYCL向けに共有マスクの誤読修正とKVキャッシュ処理の改善を公開した。vLLMの重み再読み込みとツール呼び出しの修正、llama.cppのF16プーリング対応は未マージ。\[推論\] 公開済みのSYCL変更は正確性と長文処理性能の両面で要実測、未マージの修正は要検討とする。
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [model/parsers: treat closed undeclared GLM tool calls as literal content](https://github.com/ollama/ollama/pull/20902) | ollama/ollamaのPR #20902（open、未マージ）。GLM46Parser/GLM47Parser/glm53Parserで共有するGLM46Parser.Addにおいて、tools宣言時に未宣言ツール名の閉じた&lt;tool_call&gt;...&lt;/tool_call… | 🔵 要検討 | 対象: ollama/ollama model/parsers（glm-4.6, glm-4.7, glm-5.3向け）。PR本文にOS・Goバージョン・ハードウェア情報の記載なし。 |
-| New [\[Bugfix\] Use int64 index arithmetic in qkv_padded_fp8_quant Triton kernel](https://github.com/vllm-project/vllm/pull/77834) | vllm-project/vllmのPR #77834（open、未マージ）。vllm/kernels/triton/qkv_padded_fp8_quant.pyのポインタオフセット計算をint32からtl.int64へ昇格し、長シーケンスやstride/interleaved… | 🟢 要実測 | RTX 5880 Ada (sm_89), PyTorch 2.15.0+cu132, Triton 3.9.0。バックエンド: CUDA / Triton。 |
-| New [\[Docs\] Explain the Flat Model interface in vLLM](https://github.com/vllm-project/vllm/pull/77837) | vllm-project/vllmのPR #77837（open、未マージ）。vLLMにおけるFlat Modelインターフェースの設計意図・バックエンドごとのKV cache更新やmHC fusionの違いを説明するドキュメントページを追加。3つのASCII図とモデル登録ガイド… | 🟡 保留 | CPU（DeepSeek V4 registry import testおよびドキュメントビルド）。GPUカーネル未実行。 |
-| New [\[Bugfix\]\[Quantization\] Handle partial tiles in CUDA AWQ dequantization](https://github.com/vllm-project/vllm/pull/77842) | vllm-project/vllmのPR #77842（open、未マージ）。CUDA AWQ dequantizerがpartial packed tileを持つ連続FP16重み（例: K=128, N=72, G=64）で誤った値を返す不具合を修正。aligned shape… | 🟢 要実測 | RTX 3050 Laptop (SM86), WSL2, Python 3.12.3, torch 2.14.0+cu130, NVCC 13.0.88。対象: native CUDA AWQ de… |
-| New [\[Bugfix\]\[Quantization\] Validate CUDA AWQ GEMM groups along the input dimension](https://github.com/vllm-project/vllm/pull/77843) | vllm-project/vllmのPR #77843（open、未マージ）。CUDA AWQ GEMMで出力幅Nに対するN % G検証を行っていた不具合を修正し、スケール行数による入力次元Kの均等分割を検証するように変更。64列・128列カーネルのテストを追加。 | 🟢 要実測 | RTX 3050 Laptop (SM86), WSL2, Python 3.12.3, torch 2.14.0+cu130, NVCC 13.0.88。対象: native CUDA AWQ GE… |
+| New [\[Bugfix\]\[Model Loader\] Reject a layerwise reload that misses a stacked-parameter shard](https://github.com/vllm-project/vllm/pull/77967) | \[事実\] vLLMのレイヤー単位の重み再読み込みで、結合パラメータの構成要素が欠けている場合にValueErrorを送出する修正案。PRは未マージ。 | 🔵 要検討 | \[事実\] 投稿者はmacOSのローカル補助プラグインを使用し、CUDA_VISIBLE_DEVICES=""、VLLM_TARGET_DEVICE=cpu、HF_HUB_OFFLINE=1でpytes… |
+| New [b13719](https://github.com/ggml-org/llama.cpp/releases/tag/b13719) | \[事実\] llama.cpp b13719は、SYCLのFlash Attentionで共有マスクを走査する際にsequence % ne33を使う修正を収録。PR #35355はマージ済み。 | 🟢 要実測 | \[事実\] Intel Arc Pro B70（Battlemage BMG-G31）、oneAPI 2026.2、Ubuntu 24.04、kernel 6.17、SYCL0でFLASH_ATTN_E… |
+| New [b13718](https://github.com/ggml-org/llama.cpp/releases/tag/b13718) | \[事実\] llama.cpp b13718はSYCLのGGML_OP_FLASH_ATTN_EXTでkv_rows（src\[5\]）に対応。PR #33487はマージ済み。 | 🟢 要実測 | \[事実\] 投稿者はIntel Arc Pro B70、SYCL、Muse-Glimmer-30B Q6_K_L、llama-benchの-fa 1で評価し、mtp-benchではDFlash2を併用。… |
+| New [\[Bugfix\]\[Tool Parser\] Support self-closing DeepSeek DSML invoke tags](https://github.com/vllm-project/vllm/pull/77958) | \[事実\] vLLMのDeepSeek向けPython・Rustパーサーで、自己終了形式のDSML invokeタグをストリーミングと非ストリーミングの両方で処理する修正案。PRは未マージ。 | 🔵 要検討 | \[事実\] 投稿者はローカル環境でPythonのpytestとRustのcargo test --locked --offline -p vllm-parser --libを実行。Python側はV3.… |
+| New [sycl : support F16 input in POOL_1D and POOL_2D](https://github.com/ggml-org/llama.cpp/pull/35919) | \[事実\] llama.cppのSYCLバックエンドでPOOL_1DとPOOL_2DのF16入力をサポートし、カーネルが読み取れない型をsupports_opで拒否する修正案。PRは未マージ。 | 🔵 要検討 | \[事実\] Intel Arc Pro B70、Level Zero、oneAPI 2026.2、SYCL0でtest-backend-opsを演算別に実行。 |
 
 > [!NOTE]
-> 投稿者の測定・第三者による再現・利用者の実測を区別します。要検討は採用や性能優位の確定ではありません。
+> 投稿者の測定・第三者による再現・利用者の実測を区別します。「要検討」は、採用の決定や性能の優位性を示すものではありません。
 
-**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-26T103002+0900-6bd65fe2/README.md)**
+**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-26T173314+0900-4d6e3c14/README.md)**
 
-- **model/parsers: treat closed undeclared GLM tool calls as literal content：** 未確認 — テスト実行環境のOS・Goバージョン・ハードウェア詳細／テスト結果の件数・成否ログ／第三者による再現報告の有無／マージ予定・収録リリース番号
-- **\[Bugfix\] Use int64 index arithmetic in qkv_padded_fp8_quant Triton kernel：** 未確認 — int64化によるカーネル実行速度への影響／RTX 5880 Ada以外のGPUアーキテクチャでの動作／第三者による再現報告の有無／マージ予定・収録リリース番号
-- **\[Docs\] Explain the Flat Model interface in vLLM：** 未確認 — マージ予定・ドキュメント公開URL／関連PR（#42770, #44144, #52737）の最新ステータス
-- **\[Bugfix\]\[Quantization\] Handle partial tiles in CUDA AWQ dequantization：** 未確認 — フルビルド・全体テストスイートの結果／RTX 3050 Laptop (SM86)以外のGPUでの動作／第三者による再現報告の有無／マージ予定・収録リリース番号
-- **\[Bugfix\]\[Quantization\] Validate CUDA AWQ GEMM groups along the input dimension：** 未確認 — フルビルド・全体テストスイートの結果／RTX 3050 Laptop (SM86)以外のGPUでの動作／第三者による再現報告の有無／マージ予定・収録リリース番号
+- **\[Bugfix\]\[Model Loader\] Reject a layerwise reload that misses a stacked-parameter shard：** 未確認 — \[事実\] 収録リリース、GPUでの動作、推論性能、第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
+- **b13719：** 未確認 — \[事実\] 他のSYCLデバイスでの正確性、第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
+- **b13718：** 未確認 — \[事実\] b13718単体でのempty_slice=1の結果、投稿者と同条件での第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
+- **\[Bugfix\]\[Tool Parser\] Support self-closing DeepSeek DSML invoke tags：** 未確認 — \[事実\] 収録リリース、実モデルを使った推論速度、第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
+- **sycl : support F16 input in POOL_1D and POOL_2D：** 未確認 — \[事実\] 収録リリース、実モデルでの動作と速度、メモリ使用量、第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
 
 <!-- verification-summary:end -->
 
