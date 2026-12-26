@@ -41,7 +41,7 @@ class Judge(unittest.TestCase):
         data['candidates'] = [dict(data['candidates'][0], id=judge.identity(it))
                               for it in items]
         summary, detail, _ = judge.render_reports(data, items, 'run', judge.datetime.now(judge.JST))
-        page = render(SAMPLE_START + SAMPLE_END + START + END, START + summary + END)
+        page = render(SAMPLE_START + SAMPLE_END, START + summary + END)
         sample = page.split(SAMPLE_END)[0]
         self.assertEqual([line.split(']')[0] for line in sample.splitlines()
                           if line.startswith('| New [')],
@@ -69,7 +69,7 @@ class Judge(unittest.TestCase):
             (base/directory).mkdir()
         (base/'prompts/judge.txt').write_text('検証指示')
         (base/'schemas/judgment.schema.json').write_text('{}')
-        (base/'README.md').write_text('手動タイトル\n'+START+'\n旧結果\n'+END+'\n手動説明')
+        (base/'README.md').write_text('手動タイトル\n'+SAMPLE_START+'\n旧結果\n'+SAMPLE_END+'\n手動説明')
         (base/'reports/README.md').write_text('# 検証\n'+START+'\n旧結果\n'+END+'\n\n## 検証履歴\n\n| 日付 | 対象 | 結果 |\n| --- | --- | --- |\n| 過去 | 1件 | 過去の結果 |\n')
         (base/'reports/items.jsonl').write_text(json.dumps(ITEM)+'\n'+json.dumps(ITEM)+'\n')
 
@@ -80,13 +80,16 @@ class Judge(unittest.TestCase):
     def test_success_then_no_pending_preserves_manual_and_history(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); self.setup_base(base)
-            with patch('judge.subprocess.run', side_effect=self.fake_codex) as execute:
+            with patch('llm_watch.backends.subprocess.run', side_effect=self.fake_codex) as execute:
                 self.assertEqual(judge.run(base, 'codex'), 0)
                 self.assertEqual(judge.run(base, 'codex'), 0)
                 execute.assert_called_once()
             readme = (base/'README.md').read_text()
-            self.assertTrue(readme.startswith('手動タイトル\n'+START))
-            self.assertTrue(readme.endswith(END+'\n手動説明'))
+            self.assertTrue(readme.startswith('手動タイトル\n'+SAMPLE_START))
+            self.assertTrue(readme.endswith(SAMPLE_END+'\n手動説明'))
+            self.assertNotIn('## 最新の検証', readme)
+            self.assertIn('| New [release]', readme)
+            self.assertIn('## 最新の検証', (base/'reports/README.md').read_text())
             self.assertIn('過去の結果', (base/'reports/README.md').read_text())
             self.assertIn(judge.identity(ITEM), json.loads((base/'state/reviewed.json').read_text())['reviewed'])
 
@@ -95,7 +98,7 @@ class Judge(unittest.TestCase):
             base = Path(tmp); self.setup_base(base)
             original = (base/'README.md').read_bytes()
             report = (base/'reports/README.md').read_bytes()
-            with patch('judge.subprocess.run', return_value=subprocess.CompletedProcess([], 1)):
+            with patch('llm_watch.backends.subprocess.run', return_value=subprocess.CompletedProcess([], 1)):
                 with self.assertRaises(RuntimeError): judge.run(base, 'codex')
             self.assertEqual((base/'README.md').read_bytes(), original)
             self.assertEqual((base/'reports/README.md').read_bytes(), report)
@@ -114,7 +117,7 @@ class Judge(unittest.TestCase):
             def failed(command, **kwargs):
                 Path(command[command.index('-o')+1]).write_text(json.dumps(result('failed')))
                 return subprocess.CompletedProcess(command, 0)
-            with patch('judge.subprocess.run', side_effect=failed):
+            with patch('llm_watch.backends.subprocess.run', side_effect=failed):
                 with self.assertRaises(RuntimeError):
                     judge.run(base, 'codex')
             self.assertFalse((base/'state/reviewed.json').exists())
@@ -133,14 +136,14 @@ class Judge(unittest.TestCase):
                 Path(command[command.index('-o')+1]).write_text(json.dumps(data))
                 return subprocess.CompletedProcess(command, 0)
             with patch('verify.fetch', return_value=('https://huggingface.co/api/models/Qwen/example', {})) as fetch:
-                with patch('judge.subprocess.run', side_effect=execute):
+                with patch('llm_watch.backends.subprocess.run', side_effect=execute):
                     self.assertEqual(judge.run(base, 'codex'), 0)
                 fetch.assert_called_once_with('Qwen/example')
 
     def test_prepare_does_not_invoke_codex_or_update_state(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); self.setup_base(base)
-            with patch('judge.subprocess.run') as execute:
+            with patch('llm_watch.backends.subprocess.run') as execute:
                 self.assertEqual(judge.run(base, None, prepare_only=True), 0)
                 execute.assert_not_called()
             self.assertFalse((base/'state/reviewed.json').exists())
@@ -156,10 +159,6 @@ class Judge(unittest.TestCase):
     def test_gemini_backend_runs_and_records_manifest(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); self.setup_base(base)
-            (base/'README.md').write_text(
-                '手動タイトル\n' + START + '\n旧結果\n' + END + '\n'
-                + SAMPLE_START + '\n旧サンプル\n' + SAMPLE_END + '\n手動説明'
-            )
             items = [dict(ITEM, key=str(i), title=f'release-{i}', url=f'https://github.com/o/r/releases/{i}')
                      for i in (1, 2, 3)]
             (base/'reports/items.jsonl').write_text('\n'.join(json.dumps(it) for it in items) + '\n')
@@ -175,7 +174,7 @@ class Judge(unittest.TestCase):
                 payload = {'response': '```json\n' + json.dumps({'summary': '検証結果', 'candidates': candidates}) + '\n```'}
                 return subprocess.CompletedProcess(command, 0, stdout=json.dumps(payload))
 
-            with patch('judge.subprocess.run', side_effect=fake_gemini) as execute:
+            with patch('llm_watch.backends.subprocess.run', side_effect=fake_gemini) as execute:
                 self.assertEqual(judge.run(base, 'gemini', backend='gemini', model='gemini-2.5-pro'), 0)
                 execute.assert_called_once()
             manifests = list((base/'reports/judgments').glob('*/manifest.json'))
@@ -191,7 +190,7 @@ class Judge(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); self.setup_base(base)
             err_proc = subprocess.CompletedProcess(['gemini'], 0, stdout=json.dumps({'error': {'message': 'quota'}}))
-            with patch('judge.subprocess.run', return_value=err_proc):
+            with patch('llm_watch.backends.subprocess.run', return_value=err_proc):
                 with self.assertRaises(RuntimeError):
                     judge.run(base, 'gemini', backend='gemini')
             self.assertFalse((base/'state/reviewed.json').exists())
@@ -199,10 +198,6 @@ class Judge(unittest.TestCase):
     def test_agy_backend_runs_with_structured_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); self.setup_base(base)
-            (base/'README.md').write_text(
-                '手動タイトル\n' + START + '\n旧結果\n' + END + '\n'
-                + SAMPLE_START + '\n旧サンプル\n' + SAMPLE_END + '\n手動説明'
-            )
             items = [dict(ITEM, key=str(i), title=f'release-{i}', url=f'https://github.com/o/r/releases/{i}')
                      for i in (1, 2, 3)]
             (base/'reports/items.jsonl').write_text('\n'.join(json.dumps(it) for it in items) + '\n')
@@ -216,7 +211,7 @@ class Judge(unittest.TestCase):
                 payload = {'structured_output': {'summary': '検証結果', 'candidates': candidates}}
                 return subprocess.CompletedProcess(command, 0, stdout=json.dumps(payload))
 
-            with patch('judge.subprocess.run', side_effect=fake_agy) as execute:
+            with patch('llm_watch.backends.subprocess.run', side_effect=fake_agy) as execute:
                 self.assertEqual(judge.run(base, 'agy', backend='agy'), 0)
                 execute.assert_called_once()
             manifests = list((base/'reports/judgments').glob('*/manifest.json'))
@@ -255,10 +250,6 @@ class Judge(unittest.TestCase):
     def test_consecutive_failures_auto_skip_after_limit(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp); self.setup_base(base)
-            (base/'README.md').write_text(
-                '手動タイトル\n' + START + '\n旧結果\n' + END + '\n'
-                + SAMPLE_START + '\n旧サンプル\n' + SAMPLE_END + '\n手動説明'
-            )
             items = [dict(ITEM, key=str(i), title=f'release-{i}', url=f'https://github.com/o/r/releases/{i}')
                      for i in (1, 2, 3)]
             (base/'reports/items.jsonl').write_text('\n'.join(json.dumps(it) for it in items) + '\n')
@@ -275,7 +266,7 @@ class Judge(unittest.TestCase):
                 'reviewed': {},
                 'failed_counts': {judge.identity(items[2]): judge.MAX_CONSECUTIVE_FAILURES - 1}
             }))
-            with patch('judge.subprocess.run', side_effect=partial_fail):
+            with patch('llm_watch.backends.subprocess.run', side_effect=partial_fail):
                 rc = judge.run(base, 'agy', backend='agy')
             self.assertEqual(rc, 2)
             state = json.loads(state_path.read_text())

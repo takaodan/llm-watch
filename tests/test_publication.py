@@ -55,7 +55,7 @@ class Publication(unittest.TestCase):
         (self.tree/'reports/README.md').write_bytes(previous)
         self.repo.commit('CRLF', ['reports/README.md'])
         self.repo.push()
-        with patch('judge.subprocess.run', side_effect=fixture.fake_codex):
+        with patch('llm_watch.backends.subprocess.run', side_effect=fixture.fake_codex):
             self.assertEqual(judge.run(base, 'codex', publication=self.tree), 0)
         pending = json.loads((base/'state/pending-report.json').read_text(encoding='utf-8'))
         self.assertEqual(pending['previous'], hashlib.sha256(previous).hexdigest())

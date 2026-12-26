@@ -15,30 +15,21 @@
 import argparse
 import json
 import os
-import re
 import sys
-import tempfile
 import time
-import urllib.error
-import urllib.parse
-import urllib.request
-import xml.etree.ElementTree as ET
-from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from verify import fetch as fetch_hf_api, summarize as summarize_hf_api
+from llm_watch.chatbot_client import (MAX_BODY_CHARS, extract_session_cookie, fetch_rooms,
+                                     login, post_to_room, resolve_room_id)
+from llm_watch.chatbot_formatter import (DEFAULT_JUDGMENT_MAX_CHARS, PostUnit, build_batch_units,
+                                        build_judgment_post_body, build_post_bodies,
+                                        build_single_item_body)
+from llm_watch.enrichment import enrich_item
+from llm_watch.models import identity as item_identity
+from llm_watch.storage import read_items, write_json
 
-BASE = Path(os.environ.get("LLM_WATCH_HOME", str(Path(__file__).resolve().parent)))
-JST = timezone(timedelta(hours=9))
-MAX_BODY_CHARS = 5000
-MAX_DETAIL_CHARS = 1800
-DEFAULT_JUDGMENT_MAX_CHARS = 1600
 DEFAULT_INTERVAL_SEC = 20.0
-SESSION_COOKIE_NAMES = ("chabot_session", "chabot_dev_session")
-ATOM_NS = {"a": "http://www.w3.org/2005/Atom"}
-DECISION_ICONS = {"要検討": "🔵", "要実測": "🟢", "保留": "🟡", "対象外": "🔴"}
-URL_IN_TEXT_RE = re.compile(r"https?://[A-Za-z0-9._~:/?#@!$&*+,;=%+-]+")
-
+BASE = Path(os.environ.get("LLM_WATCH_HOME", str(Path(__file__).resolve().parent)))
 ENV_PROFILES = {
     "dev": {
         "base_url": "http://127.0.0.1:3000",
@@ -58,10 +49,6 @@ def items_path(base: Path = BASE) -> Path:
 def sent_state_path(base: Path = BASE, env: str = "dev", source: str = "items") -> Path:
     prefix = "chatbot_judgments_sent" if source == "judgments" else "chatbot_sent"
     return base / "state" / f"{prefix}.{env}.json"
-
-
-def item_identity(item: dict) -> str:
-    return f"{item.get('source', '')}|{item.get('key', '')}"
 
 
 def load_env_file(path: Path) -> dict[str, str]:
@@ -116,17 +103,12 @@ def load_latest_items(path: Path) -> tuple[str | None, list[dict]]:
     if not path.exists():
         return None, []
 
-    rows = []
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.strip():
-            continue
-        rows.append(json.loads(line))
-
+    rows = list(read_items(path))
     if not rows:
         return None, []
 
-    latest_fetched = max(r.get("fetched", "") for r in rows)
-    latest_items = [r for r in rows if r.get("fetched", "") == latest_fetched]
+    latest_fetched = max((r.get("fetched") or "") for r in rows)
+    latest_items = [r for r in rows if (r.get("fetched") or "") == latest_fetched]
     return latest_fetched, latest_items
 
 
@@ -140,167 +122,7 @@ def load_sent_keys(path: Path) -> set[str]:
 
 def save_sent_keys(path: Path, keys: set[str]) -> None:
     """送信済みアイテムID集合を chatbot 専用状態ファイルへ原子的に書き込む。"""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps({"sent": sorted(keys)}, ensure_ascii=False, indent=2) + "\n"
-    temp = None
-    try:
-        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as f:
-            temp = Path(f.name)
-            f.write(text)
-        os.replace(temp, path)
-    finally:
-        if temp:
-            temp.unlink(missing_ok=True)
-
-
-def format_jst(iso_str: str | None) -> str:
-    """ISO8601 文字列を JST 表示に整形する。"""
-    if not iso_str:
-        return "不明"
-    try:
-        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
-        return dt.astimezone(JST).strftime("%Y-%m-%d %H:%M JST")
-    except ValueError:
-        return iso_str
-
-
-def format_item_block(idx: int, item: dict) -> str:
-    """1件分のアイテムを Markdown リスト項目に整形する。"""
-    kind = item.get("kind", "unknown")
-    title = item.get("title", "(no title)")
-    url = item.get("url", "")
-    event_jst = format_jst(item.get("event_time"))
-    return f"{idx}. **[{kind}]** {title}\n   - URL: {url}\n   - 発生日時: {event_jst}"
-
-
-def _fetch_text(url: str, headers: dict[str, str] | None = None, timeout: int = 15) -> str:
-    """外部URLからテキストを取得する（詳細エンリッチ用）。"""
-    req_headers = {"User-Agent": "llm-watch-chatbot-poster/0.2"}
-    if headers:
-        req_headers.update(headers)
-    req = urllib.request.Request(url, headers=req_headers)
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="replace")
-
-
-def _clip_text(text: str, limit: int = MAX_DETAIL_CHARS) -> str:
-    """余分な空行を整え、指定文字数で安全に丸める。"""
-    cleaned = re.sub(r"\r\n?", "\n", text or "").strip()
-    cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
-    if len(cleaned) <= limit:
-        return cleaned
-    return cleaned[: limit - 1].rstrip() + "…"
-
-
-def _github_headers() -> dict[str, str]:
-    headers = {"Accept": "application/vnd.github+json"}
-    token = os.environ.get("GITHUB_TOKEN", "").strip()
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-    return headers
-
-
-def enrich_item(item: dict) -> dict:
-    """ソース種別に応じて一次ソースの本文・重要メタデータを取得する（失敗時はフォールバック）。"""
-    source = item.get("source", "")
-    url = item.get("url", "")
-    key = item.get("key", "")
-    facts: list[str] = []
-    excerpt = ""
-
-    try:
-        if source.startswith("rel:"):
-            repo = source[len("rel:"):]
-            tag = url.rstrip("/").split("/")[-1] if "/releases/tag/" in url else ""
-            if repo and tag:
-                api_url = f"https://api.github.com/repos/{repo}/releases/tags/{urllib.parse.quote(tag)}"
-                try:
-                    data = json.loads(_fetch_text(api_url, headers=_github_headers()))
-                except Exception:
-                    # リリース報告は詳細がない場合も多いため、取得できなくてもエラー表示しない
-                    return {"facts": facts, "excerpt": excerpt}
-                facts.append(f"プレリリース: {'はい' if data.get('prerelease') else 'いいえ'}")
-                if data.get("name"):
-                    facts.append(f"リリース名: {data['name']}")
-                excerpt = _clip_text(data.get("body") or "")
-
-        elif source.startswith("pr:"):
-            repo = source[len("pr:"):]
-            if repo and key:
-                api_url = f"https://api.github.com/repos/{repo}/pulls/{urllib.parse.quote(str(key))}"
-                data = json.loads(_fetch_text(api_url, headers=_github_headers()))
-                state = "merged" if data.get("merged") else data.get("state", "不明")
-                if data.get("draft"):
-                    state += " (draft)"
-                facts.append(f"PRの状態: {state}")
-                labels = [lb.get("name", "") for lb in data.get("labels", []) if lb.get("name")]
-                if labels:
-                    facts.append(f"ラベル: {', '.join(labels[:8])}")
-                if "changed_files" in data:
-                    facts.append(
-                        f"変更ファイル数: {data.get('changed_files')}件 "
-                        f"(+{data.get('additions', 0)} / -{data.get('deletions', 0)})"
-                    )
-                excerpt = _clip_text(data.get("body") or "")
-
-        elif source.startswith("hf:") and key:
-            api_url, raw_model = fetch_hf_api(key)
-            summary = summarize_hf_api(key, api_url, raw_model, "")
-            if summary.get("license_tags"):
-                facts.append(f"ライセンス: {', '.join(summary['license_tags'])}")
-            if summary.get("safetensors_total_params") != "未確認":
-                facts.append(f"パラメータ数（safetensors）: {summary['safetensors_total_params']:,}")
-            facts.append(f"GGUFファイルの同梱: {'あり' if summary.get('gguf_in_repo') else 'なし'}")
-            if raw_model.get("pipeline_tag"):
-                facts.append(f"用途: {raw_model['pipeline_tag']}")
-            readme_url = f"https://huggingface.co/{key}/raw/main/README.md"
-            try:
-                readme = _fetch_text(readme_url)
-                # YAML frontmatter を除いた冒頭を抜粋
-                readme = re.sub(r"^---\n.*?\n---\n*", "", readme, flags=re.DOTALL)
-                excerpt = _clip_text(readme)
-            except Exception:
-                pass
-
-        elif source == "arxiv" and url:
-            arxiv_id = url.rstrip("/").split("/")[-1]
-            api_url = f"https://export.arxiv.org/api/query?id_list={urllib.parse.quote(arxiv_id)}"
-            root = ET.fromstring(_fetch_text(api_url))
-            entry = root.find("a:entry", ATOM_NS)
-            if entry is not None:
-                authors = [
-                    a.findtext("a:name", default="", namespaces=ATOM_NS).strip()
-                    for a in entry.findall("a:author", ATOM_NS)
-                ]
-                authors = [a for a in authors if a]
-                if authors:
-                    shown_authors = ", ".join(authors[:5]) + (" ほか" if len(authors) > 5 else "")
-                    facts.append(f"著者: {shown_authors}")
-                cats = [c.get("term", "") for c in entry.findall("a:category", ATOM_NS) if c.get("term")]
-                if cats:
-                    facts.append(f"カテゴリ: {', '.join(cats[:5])}")
-                abstract = entry.findtext("a:summary", default="", namespaces=ATOM_NS)
-                excerpt = _clip_text(" ".join(abstract.split()))
-
-    except Exception as e:
-        facts.append(f"詳細取得エラー: {type(e).__name__}: {e}")
-
-    return {"facts": facts, "excerpt": excerpt}
-
-
-def _clean_judgment_text(text: str, limit: int) -> str:
-    """冗長なインラインURL・日付カッコ書きを除去して指定文字数以内に丸める（トークン節約）。"""
-    cleaned = URL_IN_TEXT_RE.sub("", str(text or ""))
-    cleaned = re.sub(r"[、,]\s*(?:取得日|確認日)?\s*\d{4}-\d{2}-\d{2}(?=\s*[）)])", "", cleaned)
-    cleaned = re.sub(r"[（(]\s*[、,]?\s*(?:取得日|確認日)?\s*\d{4}-\d{2}-\d{2}[^）)]*[）)]", "", cleaned)
-    cleaned = re.sub(r"(?:[、,]\s*){2,}", ", ", cleaned)
-    cleaned = re.sub(r"([（(])\s*[、,]+\s*", r"\1", cleaned)
-    cleaned = re.sub(r"\s*[、,]+\s*([）)])", r"\1", cleaned)
-    cleaned = re.sub(r"[（(]\s*[）)]", "", cleaned)
-    cleaned = re.sub(r"\s{2,}", " ", cleaned).strip()
-    if len(cleaned) <= limit:
-        return cleaned
-    return cleaned[: max(1, limit - 1)].rstrip() + "…"
+    write_json(path, {"sent": sorted(keys)})
 
 
 def load_latest_judgments(base: Path = BASE, run_id: str | None = None) -> tuple[dict | None, list[dict]]:
@@ -358,269 +180,7 @@ def load_latest_judgments(base: Path = BASE, run_id: str | None = None) -> tuple
     return manifest, merged
 
 
-def build_judgment_post_body(entry: dict, max_chars: int = DEFAULT_JUDGMENT_MAX_CHARS) -> str:
-    """ジャッジ結果1件をトークン上限ガードレール付きで人間向けに読みやすく整形する。"""
-    max_chars = max(300, min(max_chars, MAX_BODY_CHARS))
-    decision = entry.get("decision", "保留")
-    icon = DECISION_ICONS.get(decision, "⚪")
-    kind = entry.get("kind", "unknown")
-    title = entry.get("title", "(no title)")
-    url = entry.get("url", "")
-    event_jst = format_jst(entry.get("event_time"))
-    run_id = entry.get("run_id", "")
-
-    header = [
-        f"### {icon} [{decision}] {title} ({kind})",
-        "",
-        f"- URL: {url}" if url else f"- ID: {entry.get('id', '')}",
-        f"- 発生日時: {event_jst}" + (f" / 検証: {run_id}" if run_id else ""),
-    ]
-
-    if decision == "対象外":
-        # 対象外は超コンパクト形式に抑えてチャット履歴のトークン消費を防ぐ
-        lines = header + [
-            f"- 理由: {_clean_judgment_text(entry.get('reason', ''), 140)}",
-        ]
-        body = "\n".join(lines)
-        return body if len(body) <= max_chars else body[: max_chars - 1].rstrip() + "…"
-
-    lines = list(header)
-    change = _clean_judgment_text(entry.get("change", ""), 260)
-    reason = _clean_judgment_text(entry.get("reason", ""), 220)
-    env = _clean_judgment_text(entry.get("environment", ""), 180)
-    next_act = _clean_judgment_text(entry.get("next_action", ""), 140)
-    if change:
-        lines.append(f"- **概要**: {change}")
-    if reason:
-        lines.append(f"- **判定理由**: {reason}")
-    if env:
-        lines.append(f"- **評価環境**: {env}")
-
-    negatives = [_clean_judgment_text(x, 120) for x in entry.get("negative", []) if str(x).strip()][:2]
-    if negatives:
-        lines.append(f"- **注意点**: {' ／ '.join(negatives)}")
-
-    unknowns = [_clean_judgment_text(x, 120) for x in entry.get("unknowns", []) if str(x).strip()][:2]
-    if unknowns:
-        lines.append(f"- **未確認**: {' ／ '.join(unknowns)}")
-
-    if next_act:
-        lines.append(f"- **次に確認すること**: {next_act}")
-
-    sources = [s.get("url", "") for s in entry.get("sources", []) if isinstance(s, dict) and s.get("url")]
-    if sources:
-        shown = ", ".join(sources[:2])
-        extra = f" (+他{len(sources) - 2}件)" if len(sources) > 2 else ""
-        lines.append(f"- **出典**: {shown}{extra}")
-
-    # ガードレール: 全体が max_chars を超えた場合は末尾の補助行から順に削る
-    while len("\n".join(lines)) > max_chars and len(lines) > len(header) + 1:
-        lines.pop()
-    body = "\n".join(lines)
-    if len(body) <= max_chars:
-        return body
-    return body[: max_chars - 1].rstrip() + "…"
-
-
-def build_single_item_body(item: dict, detail: dict | None = None, max_chars: int = MAX_BODY_CHARS) -> str:
-    """1件分のアイテムを単独投稿用の本文に整形する（詳細情報があれば同梱）。"""
-    kind = item.get("kind", "unknown")
-    title = item.get("title", "(no title)")
-    url = item.get("url", "")
-    event_jst = format_jst(item.get("event_time"))
-    fetched_jst = format_jst(item.get("fetched"))
-    lines = [
-        f"### [{kind}] {title}",
-        "",
-        f"- URL: {url}",
-        f"- 発生日時: {event_jst}",
-        f"- 検知日時: {fetched_jst}",
-    ]
-    if detail:
-        for f in detail.get("facts", []):
-            lines.append(f"- {f}")
-        excerpt = (detail.get("excerpt") or "").strip()
-        if excerpt:
-            lines += ["", "**概要・本文抜粋:**", excerpt]
-
-    body = "\n".join(lines)
-    if len(body) <= max_chars:
-        return body
-    return body[: max_chars - 1].rstrip() + "…"
-
-
-def build_post_bodies(fetched_at: str | None, items: list[dict], max_chars: int = MAX_BODY_CHARS) -> list[str]:
-    """5,000文字制約を満たすように投稿本文（複数パート可）を組み立てる。"""
-    if not items:
-        return []
-
-    fetched_jst = format_jst(fetched_at)
-    base_title = f"LLM Watch 新着ニュース ({fetched_jst} / {len(items)}件)"
-    intro = "クローラーが以下の新着を検知しました。内容の要約と一次情報の確認をお願いします。"
-
-    blocks = [format_item_block(idx, it) for idx, it in enumerate(items, 1)]
-
-    def render_part(part_blocks: list[str], part_no: int | None = None, total_parts: int | None = None) -> str:
-        suffix = f" ({part_no}/{total_parts})" if part_no is not None and total_parts is not None else ""
-        header = f"### {base_title}{suffix}\n\n"
-        if part_no is None or part_no == 1:
-            header += f"{intro}\n\n"
-        return header + "\n".join(part_blocks)
-
-    single = render_part(blocks)
-    if len(single) <= max_chars:
-        return [single]
-
-    header_reserve = len(f"### {base_title} (99/99)\n\n{intro}\n\n")
-    max_block_chars = max(1, max_chars - header_reserve)
-
-    safe_blocks: list[str] = []
-    for block in blocks:
-        if len(block) <= max_block_chars:
-            safe_blocks.append(block)
-        else:
-            safe_blocks.append(block[: max_block_chars - 1] + "…")
-
-    groups: list[list[str]] = []
-    current: list[str] = []
-    current_len = 0
-    for block in safe_blocks:
-        added_len = len(block) + (1 if current else 0)
-        if current and current_len + added_len > max_block_chars:
-            groups.append(current)
-            current = [block]
-            current_len = len(block)
-        else:
-            current.append(block)
-            current_len += added_len
-    if current:
-        groups.append(current)
-
-    total = len(groups)
-    bodies = [render_part(g, i, total) for i, g in enumerate(groups, 1)]
-    return [b[:max_chars] for b in bodies if b.strip()]
-
-
-def extract_session_cookie(
-    set_cookie_headers: list[str],
-    cookie_names: tuple[str, ...] = SESSION_COOKIE_NAMES,
-) -> tuple[str, str]:
-    """Set-Cookie ヘッダー群から (cookie_name, token) を抽出する（Secure属性の有無に依存しない）。"""
-    for raw in set_cookie_headers:
-        first_pair = raw.split(";", 1)[0].strip()
-        if "=" not in first_pair:
-            continue
-        name, value = first_pair.split("=", 1)
-        name = name.strip()
-        value = value.strip()
-        if name in cookie_names and value:
-            return name, value
-    raise RuntimeError(f"Set-Cookie から {', '.join(cookie_names)} を取得できませんでした")
-
-
-def _request_json(
-    url: str,
-    method: str,
-    payload: dict | None = None,
-    session_cookie: tuple[str, str] | None = None,
-    timeout: int = 30,
-) -> tuple[int, dict | list | None, list[str]]:
-    """Chabot API へ HTTP リクエストを送り、(status, parsed_json, set_cookie_list) を返す。"""
-    headers = {"User-Agent": "llm-watch-chatbot-poster/0.2"}
-    data = None
-    if method != "GET":
-        # Chabot の CSRF 対策（protectMutations）要件。Origin は付与しない。
-        headers["Content-Type"] = "application/json"
-        headers["X-Chabot-Request"] = "1"
-    if payload is not None:
-        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
-    if session_cookie:
-        cookie_name, session_token = session_cookie
-        headers["Cookie"] = f"{cookie_name}={session_token}"
-
-    req = urllib.request.Request(url, data=data, headers=headers, method=method)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            raw_body = resp.read().decode("utf-8", errors="replace")
-            set_cookies = resp.headers.get_all("Set-Cookie") or []
-            parsed = json.loads(raw_body) if raw_body.strip() else None
-            return resp.status, parsed, set_cookies
-    except urllib.error.HTTPError as e:
-        err_body = e.read().decode("utf-8", errors="replace")
-        raise RuntimeError(f"HTTP {e.code} ({url}): {err_body}") from e
-    except urllib.error.URLError as e:
-        raise RuntimeError(f"接続エラー ({url}): {e.reason}") from e
-
-
-def login(
-    base_url: str,
-    login_id: str,
-    password: str,
-    cookie_name: str = "",
-    timeout: int = 30,
-) -> tuple[str, str]:
-    """Chabot API にログインして (cookie_name, token) を返す。"""
-    url = f"{base_url.rstrip('/')}/api/auth/login"
-    _, _, set_cookies = _request_json(
-        url,
-        method="POST",
-        payload={"loginId": login_id, "password": password},
-        timeout=timeout,
-    )
-    names = (cookie_name,) if cookie_name else SESSION_COOKIE_NAMES
-    return extract_session_cookie(set_cookies, cookie_names=names)
-
-
-def fetch_rooms(base_url: str, session_cookie: tuple[str, str], timeout: int = 30) -> list[dict]:
-    """参加・閲覧可能なスペース一覧を取得する。"""
-    url = f"{base_url.rstrip('/')}/api/rooms"
-    _, parsed, _ = _request_json(url, method="GET", session_cookie=session_cookie, timeout=timeout)
-    if not isinstance(parsed, list):
-        raise RuntimeError("GET /api/rooms の応答が配列ではありません")
-    return parsed
-
-
-def resolve_room_id(base_url: str, session_cookie: tuple[str, str], room_id_raw: str, room_name: str) -> int:
-    """CHATBOT_ROOM_ID またはスペース名から正の整数 roomId を解決する。"""
-    if room_id_raw:
-        try:
-            rid = int(room_id_raw)
-        except ValueError as e:
-            raise ValueError(f"CHATBOT_ROOM_ID は正の整数である必要があります: {room_id_raw}") from e
-        if rid <= 0:
-            raise ValueError(f"CHATBOT_ROOM_ID は正の整数である必要があります: {rid}")
-        return rid
-
-    if room_name:
-        rooms = fetch_rooms(base_url, session_cookie)
-        matched = [r for r in rooms if r.get("name") == room_name]
-        if len(matched) == 1 and isinstance(matched[0].get("id"), int) and matched[0]["id"] > 0:
-            return matched[0]["id"]
-        if len(matched) > 1:
-            raise RuntimeError(f"同名スペースが複数存在します: {room_name} -> {[r.get('id') for r in matched]}")
-        raise RuntimeError(f"スペースが見つかりません: {room_name}")
-
-    raise ValueError("CHATBOT_ROOM_ID または --room-name (CHATBOT_ROOM_NAME) を指定してください")
-
-
-def post_to_room(base_url: str, session_cookie: tuple[str, str], room_id: int, body: str, timeout: int = 30) -> dict:
-    """指定スペースへ投稿し、レスポンス JSON を返す。"""
-    if not body.strip() or len(body) > MAX_BODY_CHARS:
-        raise ValueError(f"body は空白除き1〜{MAX_BODY_CHARS}文字である必要があります (len={len(body)})")
-    url = f"{base_url.rstrip('/')}/api/rooms/{room_id}/posts"
-    status, parsed, _ = _request_json(
-        url,
-        method="POST",
-        payload={"body": body},
-        session_cookie=session_cookie,
-        timeout=timeout,
-    )
-    if status not in (200, 201):
-        raise RuntimeError(f"予期しないステータス {status}")
-    return parsed if isinstance(parsed, dict) else {"status": status}
-
-
-def main() -> int:
+def parse_args():
     # まず --env だけを先に解釈し、環境別 .env ファイルを読み込んでから各引数の既定値を決める
     pre_parser = argparse.ArgumentParser(add_help=False)
     pre_parser.add_argument("--env", choices=tuple(ENV_PROFILES), default=os.environ.get("CHATBOT_ENV", "dev"))
@@ -662,7 +222,29 @@ def main() -> int:
     parser.add_argument("--list-rooms", action="store_true", help="ログインしてスペース一覧を表示し終了する")
     parser.add_argument("--force", action="store_true", help="送信済み状態に関わらず最新バッチを再送する")
     parser.add_argument("--dry-run", action="store_true", help="APIへ送信せず投稿本文だけ表示する")
-    args = parser.parse_args()
+    return parser.parse_args()
+
+
+def select_targets(args, sent_keys):
+    """最新の検知回または指定した検証回から未送信の候補を選ぶ。"""
+    fetched_at = None
+    if args.source == "judgments":
+        _, items = load_latest_judgments(BASE, run_id=args.run_id)
+        if args.skip_excluded:
+            items = [item for item in items if item.get("decision") != "対象外"]
+    else:
+        fetched_at, items = load_latest_items(items_path(BASE))
+    if not args.force:
+        items = [item for item in items if item_identity(item) not in sent_keys]
+    if args.max_items > 0:
+        items = items[:args.max_items]
+    if not items:
+        print("投稿対象のアイテムがありません。")
+    return fetched_at, items
+
+
+def main() -> int:
+    args = parse_args()
 
     if args.interval < 0:
         print("エラー: --interval は 0 以上を指定してください。", file=sys.stderr)
@@ -690,33 +272,9 @@ def main() -> int:
     state_file = sent_state_path(BASE, args.env, source=args.source)
     sent_keys = load_sent_keys(state_file)
 
-    fetched_at = None
-    if args.source == "judgments":
-        manifest, merged = load_latest_judgments(BASE, run_id=args.run_id)
-        if not merged:
-            print("投稿対象の検証完了アイテムがありません。")
-            return 0
-        target_items = merged if args.force else [it for it in merged if item_identity(it) not in sent_keys]
-        if args.skip_excluded:
-            target_items = [it for it in target_items if it.get("decision") != "対象外"]
-        if args.max_items > 0:
-            target_items = target_items[: args.max_items]
-        if not target_items:
-            print("最新ジャッジ結果のアイテムはすべて送信済み（または対象外スキップ）です。")
-            return 0
-    else:
-        fetched_at, latest_items = load_latest_items(items_path(BASE))
-        if not latest_items:
-            print("投稿対象の新着アイテムがありません。")
-            return 0
-
-        target_items = latest_items if args.force else [it for it in latest_items if item_identity(it) not in sent_keys]
-        if args.max_items > 0:
-            target_items = target_items[: args.max_items]
-
-        if not target_items:
-            print("最新バッチのアイテムはすべて送信済みです（再送する場合は --force を指定）。")
-            return 0
+    fetched_at, target_items = select_targets(args, sent_keys)
+    if not target_items:
+        return 0
 
     session_cookie = None
     room_id = None
@@ -734,17 +292,16 @@ def main() -> int:
 
     if args.source == "judgments":
         post_units = [
-            (build_judgment_post_body(it, max_chars=args.max_post_chars), [it])
+            PostUnit(build_judgment_post_body(it, max_chars=args.max_post_chars), [it])
             for it in target_items
         ]
     elif args.batch:
-        bodies = build_post_bodies(fetched_at, target_items)
-        post_units = [(body, target_items) for body in bodies]
+        post_units = build_batch_units(fetched_at, target_items)
     else:
         post_units = []
         for it in target_items:
             detail = None if args.no_enrich else enrich_item(it)
-            post_units.append((build_single_item_body(it, detail=detail), [it]))
+            post_units.append(PostUnit(build_single_item_body(it, detail=detail), [it]))
 
     if args.dry_run:
         print("=== DRY RUN (未送信) ===")
@@ -768,12 +325,7 @@ def main() -> int:
             print(f"エラー: {e}", file=sys.stderr)
             return 1
         print(f"投稿成功 ({idx}/{len(post_units)}): post_id={res.get('id')} room_id={res.get('roomId', room_id)}")
-        if not args.batch:
-            sent_keys.update(item_identity(it) for it in unit_items)
-            save_sent_keys(state_file, sent_keys)
-
-    if args.batch:
-        sent_keys.update(item_identity(it) for it in target_items)
+        sent_keys.update(item_identity(item) for item in unit_items)
         save_sent_keys(state_file, sent_keys)
     return 0
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Copy the verification summary into the managed README section."""
+"""検証レポートから最新3件だけをREADMEに転記する。"""
 import argparse
 from pathlib import Path
 import os
@@ -7,6 +7,8 @@ import posixpath
 import re
 import tempfile
 from urllib.parse import urlsplit
+
+from llm_watch.models import DECISION_ICONS
 
 BLOB_URL = 'https://github.com/takaodan/llm-watch/blob'
 PROGRAM_URL = f'{BLOB_URL}/main/README.md'
@@ -16,21 +18,10 @@ END = '<!-- verification-summary:end -->'
 SAMPLE_START = '<!-- verification-sample:start -->'
 SAMPLE_END = '<!-- verification-sample:end -->'
 BASE = Path(__file__).resolve().parent
-DECISION_ICONS = {'要検討': '🔵', '要実測': '🟢', '保留': '🟡', '対象外': '🔴'}
-
-
-def section(text):
-    if text.count(START) != 1 or text.count(END) != 1:
-        raise ValueError('検証サマリーの開始・終了マーカーが各1個必要です')
-    start = text.index(START) + len(START)
-    end = text.index(END)
-    if end < start:
-        raise ValueError('検証サマリーのマーカー順序が不正です')
-    return start, end
 
 
 def sample_rows(report):
-    """Take up to three rows, already ordered by detection time in judge.render_reports."""
+    """検知日時順に並んだ新着表から、見出しと先頭3件を取り出す。"""
     lines = report.splitlines()
     for index, line in enumerate(lines):
         if line.startswith('|') and '新着' in line and '判定' in line:
@@ -51,14 +42,15 @@ def sample_rows(report):
 
 
 def render(readme, report, published_links=False):
-    start, end = section(readme)
-    source_start, source_end = section(report)
+    start, end = section_markers(readme, SAMPLE_START, SAMPLE_END)
+    source_start, source_end = section_markers(report, START, END)
     summary = report[source_start:source_end].strip()
     if not summary:
         raise ValueError('検証サマリーが空です')
 
+    sample = sample_rows(summary)
     for decision, icon in DECISION_ICONS.items():
-        summary = re.sub(r'(?:🟢|🔵|🟡|⚪|🔴)(?=\s*' + re.escape(decision) + r')', icon, summary)
+        sample = re.sub(r'(?:🟢|🔵|🟡|⚪|🔴)(?=\s*' + re.escape(decision) + r')', icon, sample)
 
     def relocate(match):
         url = match.group(1)
@@ -70,13 +62,8 @@ def render(readme, report, published_links=False):
             return '](' + published + ')'
         return '](' + path + ')'
 
-    summary = re.sub(r'\]\(([^\s)]+)\)', relocate, summary)
-    updated = readme[:start] + '\n\n' + summary + '\n\n' + readme[end:]
-    if SAMPLE_START not in readme and SAMPLE_END not in readme:
-        return updated
-    sample = sample_rows(summary)
-    sample_start, sample_end = section_markers(updated, SAMPLE_START, SAMPLE_END)
-    return updated[:sample_start] + '\n\n' + sample + '\n\n' + updated[sample_end:]
+    sample = re.sub(r'\]\(([^\s)]+)\)', relocate, sample)
+    return readme[:start] + '\n\n' + sample + '\n\n' + readme[end:]
 
 
 def section_markers(text, start_marker, end_marker):
@@ -100,7 +87,7 @@ def main(argv=None):
     updated = render(original, args.report.read_text(encoding='utf-8'),
                      published_links=args.published_links)
     if updated == original:
-        print('READMEの検証サマリーは最新です')
+        print('READMEの新着一覧は最新です')
         return
     temporary = None
     try:
@@ -113,7 +100,7 @@ def main(argv=None):
     finally:
         if temporary is not None:
             temporary.unlink(missing_ok=True)
-    print('READMEの検証サマリーを更新しました')
+    print('READMEの新着一覧を更新しました')
 
 
 if __name__ == '__main__':
