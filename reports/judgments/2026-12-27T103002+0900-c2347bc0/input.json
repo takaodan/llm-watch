@@ -1,0 +1,47 @@
+[
+  {
+    "key": "78132",
+    "title": "[Rust Frontend][Multimodal] Support image and video inputs for Muse Glimmer",
+    "url": "https://github.com/vllm-project/vllm/pull/78132",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-26T20:51:20Z",
+    "fetched": "2026-12-26T21:00:02+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "78129",
+    "title": "[Bugfix][MoE][LoRA] Stash unquantized hidden states during Triton MoE warmup",
+    "url": "https://github.com/vllm-project/vllm/pull/78129",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-26T20:43:58Z",
+    "fetched": "2026-12-26T21:00:02+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13723",
+    "title": "b13723",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13723",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-26T18:55:49Z",
+    "fetched": "2026-12-26T21:00:02+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "20942",
+    "title": "model/parsers: select earliest block opener in CohereParser",
+    "url": "https://github.com/ollama/ollama/pull/20942",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-26T18:52:54Z",
+    "fetched": "2026-12-26T21:00:02+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "35983",
+    "title": "glm-dsa : record layer inputs for DFlash draft models",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/35983",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-26T17:57:57Z",
+    "fetched": "2026-12-26T21:00:02+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  }
+]
