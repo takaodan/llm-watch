@@ -15,13 +15,13 @@
 
 <!-- verification-sample:start -->
 
-<p align="right">Updated 2026-12-26 17:35:55（JST）</p>
+<p align="right">Updated 2026-12-27 10:31:11（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [\[Bugfix\]\[Model Loader\] Reject a layerwise reload that misses a stacked-parameter shard](https://github.com/vllm-project/vllm/pull/77967) | \[事実\] vLLMのレイヤー単位の重み再読み込みで、結合パラメータの構成要素が欠けている場合にValueErrorを送出する修正案。PRは未マージ。 | 🔵 要検討 | \[事実\] 投稿者はmacOSのローカル補助プラグインを使用し、CUDA_VISIBLE_DEVICES=""、VLLM_TARGET_DEVICE=cpu、HF_HUB_OFFLINE=1でpytes… |
-| New [b13719](https://github.com/ggml-org/llama.cpp/releases/tag/b13719) | \[事実\] llama.cpp b13719は、SYCLのFlash Attentionで共有マスクを走査する際にsequence % ne33を使う修正を収録。PR #35355はマージ済み。 | 🟢 要実測 | \[事実\] Intel Arc Pro B70（Battlemage BMG-G31）、oneAPI 2026.2、Ubuntu 24.04、kernel 6.17、SYCL0でFLASH_ATTN_E… |
-| New [b13718](https://github.com/ggml-org/llama.cpp/releases/tag/b13718) | \[事実\] llama.cpp b13718はSYCLのGGML_OP_FLASH_ATTN_EXTでkv_rows（src\[5\]）に対応。PR #33487はマージ済み。 | 🟢 要実測 | \[事実\] 投稿者はIntel Arc Pro B70、SYCL、Muse-Glimmer-30B Q6_K_L、llama-benchの-fa 1で評価し、mtp-benchではDFlash2を併用。… |
+| New [\[Rust Frontend\]\[Multimodal\] Support image and video inputs for Muse Glimmer](https://github.com/vllm-project/vllm/pull/78132) | \[事実\] vLLMのRustフロントエンド（vllm-chat）に、Muse Glimmer（model_type: "muse_glimmer"、1.0および1.5系）の画像・動画入力を扱うMuseGlimmerSpecとMuseGlimmerVisionProcessorを追… | 🔵 要検討 | \[事実\] 投稿者ローカル検証: macOS Apple Silicon、cargo 1.95.0、commit a76c27b868beb17699e9edc48d859b23288ffe11。car… |
+| New [\[Bugfix\]\[MoE\]\[LoRA\] Stash unquantized hidden states during Triton MoE warmup](https://github.com/vllm-project/vllm/pull/78129) | \[事実\] FP8 MoEモデルを--enable-lora付きで起動した際、Triton MoEウォームアップ（vllm/model_executor/warmup/triton_moe_warmup.py）がFP8量子化済みhidden_statesをそのまま渡し、_fused… | 🟢 要実測 | \[事実\] 投稿者ローカル検証: CPUユニットテスト（commit 10b5f6aeeabc21d24e16ef847b2adfa890b24a83）。pytest tests/model_execu… |
+| New [b13723](https://github.com/ggml-org/llama.cpp/releases/tag/b13723) | \[事実\] llama.cppプレリリースb13723。VulkanバックエンドのGATED_DELTA_NETシェーダーで、トークンごとの2回のsubgroup reductionをvec3の1回に統合する変更（#35618）を含む。NVIDIAコンパイラの性能問題も回避すると記… | 🟢 要実測 | \[事実\] Vulkanバックエンド。リリースノート記載の測定環境はRTX 5090およびRTX 4070（KDA prefill op time、Kimi-Linear-48B-A3B IQ1_M、Q… |
 
 <!-- verification-sample:end -->
 
@@ -154,34 +154,34 @@ Git の fetch と push は各120秒でタイムアウトします。リモート
 
 | レポート更新日時（JST） | 出典の最終確認日時（JST） | 最新の検知日時（JST） |
 | --- | --- | --- |
-| 2026-12-26 17:35:55 | 2026-12-26T17:34:16+09:00 | 2026-12-26T12:00:01+09:00 |
+| 2026-12-27 10:31:11 | 2026-12-27T10:30:14+09:00 | 2026-12-27T06:00:02+09:00 |
 
 検証完了 5件 ／ 検証不能 0件。
 
 | 要検討 | 要実測 | 保留 | 対象外 |
 | :---: | :---: | :---: | :---: |
-| 3件 | 2件 | 0件 | 0件 |
+| 2件 | 3件 | 0件 | 0件 |
 
-\[事実\] llama.cppはSYCL向けに共有マスクの誤読修正とKVキャッシュ処理の改善を公開した。vLLMの重み再読み込みとツール呼び出しの修正、llama.cppのF16プーリング対応は未マージ。\[推論\] 公開済みのSYCL変更は正確性と長文処理性能の両面で要実測、未マージの修正は要検討とする。
+対象5件（vLLM PR 2件、llama.cpp リリース 1件・PR 1件、Ollama PR 1件）を一次ソースで検証しました。vLLM #78129（FP8 MoE + LoRA起動クラッシュ修正）、llama.cpp b13723（Vulkan GATED_DELTA_NET最適化）、llama.cpp #35983（GLM-5.4/glm-dsaのDFlashドラフトモデル向け層入力記録）は実環境での動作確認が必要なため「要実測」、vLLM #78132（Muse Glimmerマルチモーダル対応）とOllama #20942（CohereParserのツール呼び出し破棄修正）は未マージの修正・機能追加のため「要検討」と判定しました。いずれも第三者による性能再現は未確認です。
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [\[Bugfix\]\[Model Loader\] Reject a layerwise reload that misses a stacked-parameter shard](https://github.com/vllm-project/vllm/pull/77967) | \[事実\] vLLMのレイヤー単位の重み再読み込みで、結合パラメータの構成要素が欠けている場合にValueErrorを送出する修正案。PRは未マージ。 | 🔵 要検討 | \[事実\] 投稿者はmacOSのローカル補助プラグインを使用し、CUDA_VISIBLE_DEVICES=""、VLLM_TARGET_DEVICE=cpu、HF_HUB_OFFLINE=1でpytes… |
-| New [b13719](https://github.com/ggml-org/llama.cpp/releases/tag/b13719) | \[事実\] llama.cpp b13719は、SYCLのFlash Attentionで共有マスクを走査する際にsequence % ne33を使う修正を収録。PR #35355はマージ済み。 | 🟢 要実測 | \[事実\] Intel Arc Pro B70（Battlemage BMG-G31）、oneAPI 2026.2、Ubuntu 24.04、kernel 6.17、SYCL0でFLASH_ATTN_E… |
-| New [b13718](https://github.com/ggml-org/llama.cpp/releases/tag/b13718) | \[事実\] llama.cpp b13718はSYCLのGGML_OP_FLASH_ATTN_EXTでkv_rows（src\[5\]）に対応。PR #33487はマージ済み。 | 🟢 要実測 | \[事実\] 投稿者はIntel Arc Pro B70、SYCL、Muse-Glimmer-30B Q6_K_L、llama-benchの-fa 1で評価し、mtp-benchではDFlash2を併用。… |
-| New [\[Bugfix\]\[Tool Parser\] Support self-closing DeepSeek DSML invoke tags](https://github.com/vllm-project/vllm/pull/77958) | \[事実\] vLLMのDeepSeek向けPython・Rustパーサーで、自己終了形式のDSML invokeタグをストリーミングと非ストリーミングの両方で処理する修正案。PRは未マージ。 | 🔵 要検討 | \[事実\] 投稿者はローカル環境でPythonのpytestとRustのcargo test --locked --offline -p vllm-parser --libを実行。Python側はV3.… |
-| New [sycl : support F16 input in POOL_1D and POOL_2D](https://github.com/ggml-org/llama.cpp/pull/35919) | \[事実\] llama.cppのSYCLバックエンドでPOOL_1DとPOOL_2DのF16入力をサポートし、カーネルが読み取れない型をsupports_opで拒否する修正案。PRは未マージ。 | 🔵 要検討 | \[事実\] Intel Arc Pro B70、Level Zero、oneAPI 2026.2、SYCL0でtest-backend-opsを演算別に実行。 |
+| New [\[Rust Frontend\]\[Multimodal\] Support image and video inputs for Muse Glimmer](https://github.com/vllm-project/vllm/pull/78132) | \[事実\] vLLMのRustフロントエンド（vllm-chat）に、Muse Glimmer（model_type: "muse_glimmer"、1.0および1.5系）の画像・動画入力を扱うMuseGlimmerSpecとMuseGlimmerVisionProcessorを追… | 🔵 要検討 | \[事実\] 投稿者ローカル検証: macOS Apple Silicon、cargo 1.95.0、commit a76c27b868beb17699e9edc48d859b23288ffe11。car… |
+| New [\[Bugfix\]\[MoE\]\[LoRA\] Stash unquantized hidden states during Triton MoE warmup](https://github.com/vllm-project/vllm/pull/78129) | \[事実\] FP8 MoEモデルを--enable-lora付きで起動した際、Triton MoEウォームアップ（vllm/model_executor/warmup/triton_moe_warmup.py）がFP8量子化済みhidden_statesをそのまま渡し、_fused… | 🟢 要実測 | \[事実\] 投稿者ローカル検証: CPUユニットテスト（commit 10b5f6aeeabc21d24e16ef847b2adfa890b24a83）。pytest tests/model_execu… |
+| New [b13723](https://github.com/ggml-org/llama.cpp/releases/tag/b13723) | \[事実\] llama.cppプレリリースb13723。VulkanバックエンドのGATED_DELTA_NETシェーダーで、トークンごとの2回のsubgroup reductionをvec3の1回に統合する変更（#35618）を含む。NVIDIAコンパイラの性能問題も回避すると記… | 🟢 要実測 | \[事実\] Vulkanバックエンド。リリースノート記載の測定環境はRTX 5090およびRTX 4070（KDA prefill op time、Kimi-Linear-48B-A3B IQ1_M、Q… |
+| New [model/parsers: select earliest block opener in CohereParser](https://github.com/ollama/ollama/pull/20942) | \[事実\] OllamaのCohereParser（model/parsers/cohere.go）で、同一チャンク内に&lt;&#124;START_ACTION&#124;&gt;の後に&lt;&#124;START_TEXT&#124;&gt;または&lt;&#124;START_RESPONSE&#124;&gt;が現れると、先行するツール呼び出しブロックが破棄される… | 🔵 要検討 | \[事実\] 投稿者によるユニットテスト実行（go test -v ./model/parsers -run TestCohere）。OS・ハードウェア・Goバージョンの記載なし。 |
+| New [glm-dsa : record layer inputs for DFlash draft models](https://github.com/ggml-org/llama.cpp/pull/35983) | \[事実\] GLM-5.4（glm-loop）およびグラフを共有するglm-dsaで、DFlashドラフトモデル向けに層入力を記録する変更（open・未マージ、1 commit、+109/-1、2 files）。修正前は--spec-type draft-dflash2が最初のリク… | 🟢 要実測 | \[事実\] CPUおよびCUDAでtest-llama-archsを実行（CPUで全167テスト通過）。実重みテスト: RTX PRO 6000 Blackwell 1基、commit 29bf7a1b… |
 
 > [!NOTE]
 > 投稿者の測定・第三者による再現・利用者の実測を区別します。「要検討」は、採用の決定や性能の優位性を示すものではありません。
 
-**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-26T173314+0900-4d6e3c14/README.md)**
+**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-27T103002+0900-c2347bc0/README.md)**
 
-- **\[Bugfix\]\[Model Loader\] Reject a layerwise reload that misses a stacked-parameter shard：** 未確認 — \[事実\] 収録リリース、GPUでの動作、推論性能、第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
-- **b13719：** 未確認 — \[事実\] 他のSYCLデバイスでの正確性、第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
-- **b13718：** 未確認 — \[事実\] b13718単体でのempty_slice=1の結果、投稿者と同条件での第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
-- **\[Bugfix\]\[Tool Parser\] Support self-closing DeepSeek DSML invoke tags：** 未確認 — \[事実\] 収録リリース、実モデルを使った推論速度、第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
-- **sycl : support F16 input in POOL_1D and POOL_2D：** 未確認 — \[事実\] 収録リリース、実モデルでの動作と速度、メモリ使用量、第三者による再現、利用者による実測は未確認。／\[事実\] モデルの重み公開、ライセンスと商用利用、パラメータ数、量子化版はランタイム変更のため該当なし。／\[事実\] 撤回項目は該当なし。
+- **\[Rust Frontend\]\[Multimodal\] Support image and video inputs for Muse Glimmer：** 未確認 — Buildkite CI（tests/entrypoints/e2e/frontend_parity）の実行結果およびマージ見込みは未確認。／モデル自体のライセンス原文・重み公開状況・ベンチマークはPR対象外（ランタイムPRのため該当なし／未確認）。
+- **\[Bugfix\]\[MoE\]\[LoRA\] Stash unquantized hidden states during Triton MoE warmup：** 未確認 — GPU環境（Triton MoE経路）でのE2E起動およびOOM時のバッファ解放挙動は未確認。／CI結果およびコメント3件の詳細は未確認。
+- **b13723：** 未確認 — AMD/Intel GPUを含む他ベンダーのVulkan環境での効果・回帰の有無は未確認。／第三者による性能再現は未確認。
+- **model/parsers: select earliest block opener in CohereParser：** 未確認 — CIステータスおよび実モデル（Cohere系）でのストリーミング出力検証結果は未確認。／PRの収録リリースは未確認。
+- **glm-dsa : record layer inputs for DFlash draft models：** 未確認 — glm-dsa実重みでの動作確認、推論速度（tok/s）の変化、品質評価は未確認。／第三者による再現は未確認。
 
 <!-- verification-summary:end -->
 
