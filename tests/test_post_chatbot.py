@@ -5,6 +5,7 @@ import tempfile
 import threading
 import unittest
 import urllib.error
+from email.message import Message
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
@@ -243,7 +244,7 @@ class TestPostChatbotHttpFlow(unittest.TestCase):
 
     def test_enrich_item_for_github_release_pr_hf_and_arxiv(self):
         # GitHub Release
-        with mock.patch("post_chatbot._fetch_text") as mock_fetch:
+        with mock.patch("llm_watch.enrichment._fetch_text") as mock_fetch:
             mock_fetch.return_value = json.dumps({
                 "prerelease": False,
                 "name": "v1.2.3 Release",
@@ -258,7 +259,7 @@ class TestPostChatbotHttpFlow(unittest.TestCase):
             self.assertIn("Added Qwen4 support", detail["excerpt"])
 
         # GitHub PR
-        with mock.patch("post_chatbot._fetch_text") as mock_fetch:
+        with mock.patch("llm_watch.enrichment._fetch_text") as mock_fetch:
             mock_fetch.return_value = json.dumps({
                 "state": "open",
                 "merged": False,
@@ -287,7 +288,7 @@ class TestPostChatbotHttpFlow(unittest.TestCase):
             <summary>We propose a fast quantization method.</summary>
           </entry>
         </feed>"""
-        with mock.patch("post_chatbot._fetch_text", return_value=arxiv_xml):
+        with mock.patch("llm_watch.enrichment._fetch_text", return_value=arxiv_xml):
             detail = post_chatbot.enrich_item({
                 "source": "arxiv",
                 "url": "http://arxiv.org/abs/2612.22802v1",
@@ -297,12 +298,12 @@ class TestPostChatbotHttpFlow(unittest.TestCase):
             self.assertIn("We propose a fast quantization method.", detail["excerpt"])
 
         # HF
-        with mock.patch("post_chatbot.fetch_hf_api", return_value=("https://huggingface.co/api/models/Qwen/X", {
+        with mock.patch("llm_watch.enrichment.fetch_hf_api", return_value=("https://huggingface.co/api/models/Qwen/X", {
             "tags": ["license:apache-2.0"],
             "safetensors": {"total": 4000000000},
             "siblings": [{"rfilename": "model.gguf"}],
             "pipeline_tag": "text-generation",
-        })), mock.patch("post_chatbot._fetch_text", return_value="---\nlicense: apache-2.0\n---\n# Model Card\nFast 4B model."):
+        })), mock.patch("llm_watch.enrichment._fetch_text", return_value="---\nlicense: apache-2.0\n---\n# Model Card\nFast 4B model."):
             detail = post_chatbot.enrich_item({
                 "source": "hf:Qwen",
                 "url": "https://huggingface.co/Qwen/X",
@@ -313,8 +314,8 @@ class TestPostChatbotHttpFlow(unittest.TestCase):
             self.assertIn("Fast 4B model.", detail["excerpt"])
 
         # GitHub Release 404 はエラー表示しない
-        err_404 = urllib.error.HTTPError("https://example.com", 404, "Not Found", {}, None)
-        with mock.patch("post_chatbot._fetch_text", side_effect=err_404):
+        err_404 = urllib.error.HTTPError("https://example.com", 404, "Not Found", Message(), None)
+        with mock.patch("llm_watch.enrichment._fetch_text", side_effect=err_404):
             detail = post_chatbot.enrich_item({
                 "source": "rel:ggml-org/llama.cpp",
                 "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13313",
@@ -348,6 +349,8 @@ class TestPostChatbotHttpFlow(unittest.TestCase):
             }), encoding="utf-8")
 
             manifest, merged = post_chatbot.load_latest_judgments(base)
+            if manifest is None:
+                self.fail("完了した検証の実行記録がありません")
             self.assertEqual(manifest["run_id"], "aaaa")
             self.assertEqual(len(merged), 1)
             self.assertEqual(merged[0]["title"], "Model 1")

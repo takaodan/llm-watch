@@ -9,7 +9,10 @@ import subprocess
 import sys
 import tempfile
 
-from git_sync import Publisher, PublicationConflict
+if __package__:
+    from .git_sync import Publisher, PublicationConflict
+else:
+    from git_sync import Publisher, PublicationConflict
 
 BASE = Path(__file__).resolve().parents[1]
 FILES = ('README.md', 'manifest.json', 'input.json', 'result.json', 'prompt.txt', 'verify.jsonl')

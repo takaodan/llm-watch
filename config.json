@@ -6,5 +6,5 @@
   "arxiv_query": "cat:cs.CL AND (all:\"small language model\" OR all:quantization)",
   "sleep_between_sources_sec": 3,
   "judge_backend": "agy",
-  "judge_model": "gemini-helium-low"
+  "judge_models": {"agy": "gemini-helium-low", "codex": null, "gemini": null}
 }
