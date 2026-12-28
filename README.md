@@ -15,13 +15,13 @@
 
 <!-- verification-sample:start -->
 
-<p align="right">Updated 2026-12-27 10:31:11（JST）</p>
+<p align="right">Updated 2026-12-28 10:31:07（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [\[Rust Frontend\]\[Multimodal\] Support image and video inputs for Muse Glimmer](https://github.com/vllm-project/vllm/pull/78132) | \[事実\] vLLMのRustフロントエンド（vllm-chat）に、Muse Glimmer（model_type: "muse_glimmer"、1.0および1.5系）の画像・動画入力を扱うMuseGlimmerSpecとMuseGlimmerVisionProcessorを追… | 🔵 要検討 | \[事実\] 投稿者ローカル検証: macOS Apple Silicon、cargo 1.95.0、commit a76c27b868beb17699e9edc48d859b23288ffe11。car… |
-| New [\[Bugfix\]\[MoE\]\[LoRA\] Stash unquantized hidden states during Triton MoE warmup](https://github.com/vllm-project/vllm/pull/78129) | \[事実\] FP8 MoEモデルを--enable-lora付きで起動した際、Triton MoEウォームアップ（vllm/model_executor/warmup/triton_moe_warmup.py）がFP8量子化済みhidden_statesをそのまま渡し、_fused… | 🟢 要実測 | \[事実\] 投稿者ローカル検証: CPUユニットテスト（commit 10b5f6aeeabc21d24e16ef847b2adfa890b24a83）。pytest tests/model_execu… |
-| New [b13723](https://github.com/ggml-org/llama.cpp/releases/tag/b13723) | \[事実\] llama.cppプレリリースb13723。VulkanバックエンドのGATED_DELTA_NETシェーダーで、トークンごとの2回のsubgroup reductionをvec3の1回に統合する変更（#35618）を含む。NVIDIAコンパイラの性能問題も回避すると記… | 🟢 要実測 | \[事実\] Vulkanバックエンド。リリースノート記載の測定環境はRTX 5090およびRTX 4070（KDA prefill op time、Kimi-Linear-48B-A3B IQ1_M、Q… |
+| New [b13733](https://github.com/ggml-org/llama.cpp/releases/tag/b13733) | \[事実\] ggml-org/llama.cpp のプレリリース b13733で、PR #33975「llama : opt-in BF16 activations (`--act-type bf16`)」が収録されました（ 取得日: 2026-12-28T10:30:24+09:… | 🟢 要実測 | PR #33975 の評価環境: DGX Spark, `-fa on -ub 2048`, ABBA order, `--act-type f32` → `bf16`（ 取得日: 2026-12-2… |
+| New [cmd: preserve model system prompt when saving from a parent model](https://github.com/ollama/ollama/pull/20973) | \[事実\] ollama/ollama の PR #20973「cmd: preserve model system prompt when saving from a parent model」（作成日時: 2026-12-27T14:56:53Z, state: open, m… | 🟡 保留 | 該当なし（未マージPR。本文に特定ハードウェア・バックエンドの評価条件の記載なし）。 |
+| New [server: preserve numeric tool arguments from local model parsers](https://github.com/ollama/ollama/pull/20970) | \[事実\] ollama/ollama の PR #20970「server: preserve numeric tool arguments from local model parsers」（作成日時: 2026-12-27T14:41:07Z, state: open, me… | 🟡 保留 | 投稿者が PR 本文に記載したテストコマンド: `go test -count=1 ./server ./api ./model/parsers ./middleware ./openai ./ant… |
 
 <!-- verification-sample:end -->
 
@@ -154,34 +154,34 @@ Git の fetch と push は各120秒でタイムアウトします。リモート
 
 | レポート更新日時（JST） | 出典の最終確認日時（JST） | 最新の検知日時（JST） |
 | --- | --- | --- |
-| 2026-12-27 10:31:11 | 2026-12-27T10:30:14+09:00 | 2026-12-27T06:00:02+09:00 |
+| 2026-12-28 10:31:07 | 2026-12-28T10:30:24+09:00 | 2026-12-28T00:00:01+09:00 |
 
 検証完了 5件 ／ 検証不能 0件。
 
 | 要検討 | 要実測 | 保留 | 対象外 |
 | :---: | :---: | :---: | :---: |
-| 2件 | 3件 | 0件 | 0件 |
+| 1件 | 1件 | 3件 | 0件 |
 
-対象5件（vLLM PR 2件、llama.cpp リリース 1件・PR 1件、Ollama PR 1件）を一次ソースで検証しました。vLLM #78129（FP8 MoE + LoRA起動クラッシュ修正）、llama.cpp b13723（Vulkan GATED_DELTA_NET最適化）、llama.cpp #35983（GLM-5.4/glm-dsaのDFlashドラフトモデル向け層入力記録）は実環境での動作確認が必要なため「要実測」、vLLM #78132（Muse Glimmerマルチモーダル対応）とOllama #20942（CohereParserのツール呼び出し破棄修正）は未マージの修正・機能追加のため「要検討」と判定しました。いずれも第三者による性能再現は未確認です。
+llama.cppのプレリリース2件（BF16アクティベーションのオプトイン対応と、NVIDIA GPU向けCUDA mul_matカーネル追加）を確認しました。ollamaのPR3件はいずれもオープン・未マージのため保留とします。
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [\[Rust Frontend\]\[Multimodal\] Support image and video inputs for Muse Glimmer](https://github.com/vllm-project/vllm/pull/78132) | \[事実\] vLLMのRustフロントエンド（vllm-chat）に、Muse Glimmer（model_type: "muse_glimmer"、1.0および1.5系）の画像・動画入力を扱うMuseGlimmerSpecとMuseGlimmerVisionProcessorを追… | 🔵 要検討 | \[事実\] 投稿者ローカル検証: macOS Apple Silicon、cargo 1.95.0、commit a76c27b868beb17699e9edc48d859b23288ffe11。car… |
-| New [\[Bugfix\]\[MoE\]\[LoRA\] Stash unquantized hidden states during Triton MoE warmup](https://github.com/vllm-project/vllm/pull/78129) | \[事実\] FP8 MoEモデルを--enable-lora付きで起動した際、Triton MoEウォームアップ（vllm/model_executor/warmup/triton_moe_warmup.py）がFP8量子化済みhidden_statesをそのまま渡し、_fused… | 🟢 要実測 | \[事実\] 投稿者ローカル検証: CPUユニットテスト（commit 10b5f6aeeabc21d24e16ef847b2adfa890b24a83）。pytest tests/model_execu… |
-| New [b13723](https://github.com/ggml-org/llama.cpp/releases/tag/b13723) | \[事実\] llama.cppプレリリースb13723。VulkanバックエンドのGATED_DELTA_NETシェーダーで、トークンごとの2回のsubgroup reductionをvec3の1回に統合する変更（#35618）を含む。NVIDIAコンパイラの性能問題も回避すると記… | 🟢 要実測 | \[事実\] Vulkanバックエンド。リリースノート記載の測定環境はRTX 5090およびRTX 4070（KDA prefill op time、Kimi-Linear-48B-A3B IQ1_M、Q… |
-| New [model/parsers: select earliest block opener in CohereParser](https://github.com/ollama/ollama/pull/20942) | \[事実\] OllamaのCohereParser（model/parsers/cohere.go）で、同一チャンク内に&lt;&#124;START_ACTION&#124;&gt;の後に&lt;&#124;START_TEXT&#124;&gt;または&lt;&#124;START_RESPONSE&#124;&gt;が現れると、先行するツール呼び出しブロックが破棄される… | 🔵 要検討 | \[事実\] 投稿者によるユニットテスト実行（go test -v ./model/parsers -run TestCohere）。OS・ハードウェア・Goバージョンの記載なし。 |
-| New [glm-dsa : record layer inputs for DFlash draft models](https://github.com/ggml-org/llama.cpp/pull/35983) | \[事実\] GLM-5.4（glm-loop）およびグラフを共有するglm-dsaで、DFlashドラフトモデル向けに層入力を記録する変更（open・未マージ、1 commit、+109/-1、2 files）。修正前は--spec-type draft-dflash2が最初のリク… | 🟢 要実測 | \[事実\] CPUおよびCUDAでtest-llama-archsを実行（CPUで全167テスト通過）。実重みテスト: RTX PRO 6000 Blackwell 1基、commit 29bf7a1b… |
+| New [b13733](https://github.com/ggml-org/llama.cpp/releases/tag/b13733) | \[事実\] ggml-org/llama.cpp のプレリリース b13733で、PR #33975「llama : opt-in BF16 activations (`--act-type bf16`)」が収録されました（ 取得日: 2026-12-28T10:30:24+09:… | 🟢 要実測 | PR #33975 の評価環境: DGX Spark, `-fa on -ub 2048`, ABBA order, `--act-type f32` → `bf16`（ 取得日: 2026-12-2… |
+| New [cmd: preserve model system prompt when saving from a parent model](https://github.com/ollama/ollama/pull/20973) | \[事実\] ollama/ollama の PR #20973「cmd: preserve model system prompt when saving from a parent model」（作成日時: 2026-12-27T14:56:53Z, state: open, m… | 🟡 保留 | 該当なし（未マージPR。本文に特定ハードウェア・バックエンドの評価条件の記載なし）。 |
+| New [server: preserve numeric tool arguments from local model parsers](https://github.com/ollama/ollama/pull/20970) | \[事実\] ollama/ollama の PR #20970「server: preserve numeric tool arguments from local model parsers」（作成日時: 2026-12-27T14:41:07Z, state: open, me… | 🟡 保留 | 投稿者が PR 本文に記載したテストコマンド: `go test -count=1 ./server ./api ./model/parsers ./middleware ./openai ./ant… |
+| New [b13732](https://github.com/ggml-org/llama.cpp/releases/tag/b13732) | \[事実\] ggml-org/llama.cpp のプレリリース b13732で、PR #36014「CUDA: add mul_mat kernels for skinny matrices at few columns」が収録されました（ 取得日: 2026-12-28T10:… | 🔵 要検討 | PR #36014 の評価環境: RTX PRO 6000 Blackwell (CUDA 13.4), `llama-batched-bench -m &lt;model&gt; -ngl 99 -fa on … |
+| New [model/parsers: match multiline FunctionGemma tool arguments](https://github.com/ollama/ollama/pull/20969) | \[事実\] ollama/ollama の PR #20969「model/parsers: match multiline FunctionGemma tool arguments」（作成日時: 2026-12-27T14:38:22Z, state: open, merged_… | 🟡 保留 | 該当なし（未マージPR。本文に特定ハードウェア・バックエンドの評価条件の記載なし）。 |
 
 > [!NOTE]
 > 投稿者の測定・第三者による再現・利用者の実測を区別します。「要検討」は、採用の決定や性能の優位性を示すものではありません。
 
-**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-27T103002+0900-c2347bc0/README.md)**
+**[詳細レポート](https://github.com/takaodan/llm-watch/blob/reports/reports/judgments/2026-12-28T103002+0900-5a020a88/README.md)**
 
-- **\[Rust Frontend\]\[Multimodal\] Support image and video inputs for Muse Glimmer：** 未確認 — Buildkite CI（tests/entrypoints/e2e/frontend_parity）の実行結果およびマージ見込みは未確認。／モデル自体のライセンス原文・重み公開状況・ベンチマークはPR対象外（ランタイムPRのため該当なし／未確認）。
-- **\[Bugfix\]\[MoE\]\[LoRA\] Stash unquantized hidden states during Triton MoE warmup：** 未確認 — GPU環境（Triton MoE経路）でのE2E起動およびOOM時のバッファ解放挙動は未確認。／CI結果およびコメント3件の詳細は未確認。
-- **b13723：** 未確認 — AMD/Intel GPUを含む他ベンダーのVulkan環境での効果・回帰の有無は未確認。／第三者による性能再現は未確認。
-- **model/parsers: select earliest block opener in CohereParser：** 未確認 — CIステータスおよび実モデル（Cohere系）でのストリーミング出力検証結果は未確認。／PRの収録リリースは未確認。
-- **glm-dsa : record layer inputs for DFlash draft models：** 未確認 — glm-dsa実重みでの動作確認、推論速度（tok/s）の変化、品質評価は未確認。／第三者による再現は未確認。
+- **b13733：** 未確認 — 第三者による再現の有無は未確認。／PR #33975 本文のベンチマーク表のうち tg128 以降の行は取得範囲（先頭2000文字）を超えたため未確認。／モデル固有項目（重み公開・ライセンス・パラメータ数・量子化版）はランタイムリリースのため該当なし。
+- **cmd: preserve model system prompt when saving from a parent model：** 未確認 — マージ可否・収録予定リリースは未確認。／第三者による再現の有無は未確認。／モデル固有項目（重み公開・ライセンス・パラメータ数・量子化版）はランタイムPRのため該当なし。
+- **server: preserve numeric tool arguments from local model parsers：** 未確認 — マージ可否・収録予定リリースは未確認。／第三者による再現の有無は未確認。／モデル固有項目（重み公開・ライセンス・パラメータ数・量子化版）はランタイムPRのため該当なし。
+- **b13732：** 未確認 — 第三者による再現の有無は未確認。／PR #36014 本文の BF16 行列を含まないモデル2件の比較表は取得範囲（先頭2000文字）を超えたため未確認。／モデル固有項目（重み公開・ライセンス・パラメータ数・量子化版）はランタイムリリースのため該当なし。
+- **model/parsers: match multiline FunctionGemma tool arguments：** 未確認 — マージ可否・収録予定リリースは未確認。／第三者による再現の有無は未確認。／モデル固有項目（重み公開・ライセンス・パラメータ数・量子化版）はランタイムPRのため該当なし。
 
 <!-- verification-summary:end -->
 
