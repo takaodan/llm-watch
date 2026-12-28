@@ -1,0 +1,47 @@
+[
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13733",
+    "title": "b13733",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13733",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-27T15:00:00Z",
+    "fetched": "2026-12-27T15:00:01+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "20973",
+    "title": "cmd: preserve model system prompt when saving from a parent model",
+    "url": "https://github.com/ollama/ollama/pull/20973",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-27T14:56:53Z",
+    "fetched": "2026-12-27T15:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "20970",
+    "title": "server: preserve numeric tool arguments from local model parsers",
+    "url": "https://github.com/ollama/ollama/pull/20970",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-27T14:41:07Z",
+    "fetched": "2026-12-27T15:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13732",
+    "title": "b13732",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13732",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-27T14:39:30Z",
+    "fetched": "2026-12-27T15:00:01+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "20969",
+    "title": "model/parsers: match multiline FunctionGemma tool arguments",
+    "url": "https://github.com/ollama/ollama/pull/20969",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2026-12-27T14:38:22Z",
+    "fetched": "2026-12-27T15:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  }
+]

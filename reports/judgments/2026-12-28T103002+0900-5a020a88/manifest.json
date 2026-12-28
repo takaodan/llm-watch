@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-12-28T103002+0900-5a020a88",
+  "status": "complete",
+  "backend": "agy",
+  "started_at": "2026-12-28T10:30:02.619080+09:00",
+  "candidate_ids": [
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13733",
+    "pr:ollama/ollama|20973",
+    "pr:ollama/ollama|20970",
+    "rel:ggml-org/llama.cpp|tag:github.com,2008:Repository/612354784/b13732",
+    "pr:ollama/ollama|20969"
+  ],
+  "evidence_checked_at": "2026-12-28T10:30:24+09:00",
+  "model": "gemini-helium-low",
+  "presentation_updated_at": "2026-12-28T10:31:07.403869+09:00",
+  "input_sha256": "2ebffe221d56d73c32a1a10d91f1767d0953a46e230896d1a850d7fc8a683b37"
+}
