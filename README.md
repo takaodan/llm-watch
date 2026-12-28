@@ -13,13 +13,13 @@ LLM Watchは、LLMと推論ランタイムの更新を追い、追加調査や�
 
 <!-- verification-sample:start -->
 
-<p align="right">Updated 2026-12-27 10:31:11（JST）</p>
+<p align="right">Updated 2026-12-28 10:31:07（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [\[Rust Frontend\]\[Multimodal\] Support image and video inputs for Muse Glimmer](https://github.com/vllm-project/vllm/pull/78132) | \[事実\] vLLMのRustフロントエンド（vllm-chat）に、Muse Glimmer（model_type: "muse_glimmer"、1.0および1.5系）の画像・動画入力を扱うMuseGlimmerSpecとMuseGlimmerVisionProcessorを追… | 🔵 要検討 | \[事実\] 投稿者ローカル検証: macOS Apple Silicon、cargo 1.95.0、commit a76c27b868beb17699e9edc48d859b23288ffe11。car… |
-| New [\[Bugfix\]\[MoE\]\[LoRA\] Stash unquantized hidden states during Triton MoE warmup](https://github.com/vllm-project/vllm/pull/78129) | \[事実\] FP8 MoEモデルを--enable-lora付きで起動した際、Triton MoEウォームアップ（vllm/model_executor/warmup/triton_moe_warmup.py）がFP8量子化済みhidden_statesをそのまま渡し、_fused… | 🟢 要実測 | \[事実\] 投稿者ローカル検証: CPUユニットテスト（commit 10b5f6aeeabc21d24e16ef847b2adfa890b24a83）。pytest tests/model_execu… |
-| New [b13723](https://github.com/ggml-org/llama.cpp/releases/tag/b13723) | \[事実\] llama.cppプレリリースb13723。VulkanバックエンドのGATED_DELTA_NETシェーダーで、トークンごとの2回のsubgroup reductionをvec3の1回に統合する変更（#35618）を含む。NVIDIAコンパイラの性能問題も回避すると記… | 🟢 要実測 | \[事実\] Vulkanバックエンド。リリースノート記載の測定環境はRTX 5090およびRTX 4070（KDA prefill op time、Kimi-Linear-48B-A3B IQ1_M、Q… |
+| New [b13733](https://github.com/ggml-org/llama.cpp/releases/tag/b13733) | \[事実\] ggml-org/llama.cpp のプレリリース b13733で、PR #33975「llama : opt-in BF16 activations (`--act-type bf16`)」が収録されました（ 取得日: 2026-12-28T10:30:24+09:… | 🟢 要実測 | PR #33975 の評価環境: DGX Spark, `-fa on -ub 2048`, ABBA order, `--act-type f32` → `bf16`（ 取得日: 2026-12-2… |
+| New [cmd: preserve model system prompt when saving from a parent model](https://github.com/ollama/ollama/pull/20973) | \[事実\] ollama/ollama の PR #20973「cmd: preserve model system prompt when saving from a parent model」（作成日時: 2026-12-27T14:56:53Z, state: open, m… | 🟡 保留 | 該当なし（未マージPR。本文に特定ハードウェア・バックエンドの評価条件の記載なし）。 |
+| New [server: preserve numeric tool arguments from local model parsers](https://github.com/ollama/ollama/pull/20970) | \[事実\] ollama/ollama の PR #20970「server: preserve numeric tool arguments from local model parsers」（作成日時: 2026-12-27T14:41:07Z, state: open, me… | 🟡 保留 | 投稿者が PR 本文に記載したテストコマンド: `go test -count=1 ./server ./api ./model/parsers ./middleware ./openai ./ant… |
 
 <!-- verification-sample:end -->
 
