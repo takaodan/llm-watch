@@ -5,6 +5,7 @@ import tempfile
 import threading
 import unittest
 import urllib.error
+from email.message import Message
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
@@ -313,7 +314,7 @@ class TestPostChatbotHttpFlow(unittest.TestCase):
             self.assertIn("Fast 4B model.", detail["excerpt"])
 
         # GitHub Release 404 はエラー表示しない
-        err_404 = urllib.error.HTTPError("https://example.com", 404, "Not Found", {}, None)
+        err_404 = urllib.error.HTTPError("https://example.com", 404, "Not Found", Message(), None)
         with mock.patch("llm_watch.enrichment._fetch_text", side_effect=err_404):
             detail = post_chatbot.enrich_item({
                 "source": "rel:ggml-org/llama.cpp",
@@ -348,6 +349,8 @@ class TestPostChatbotHttpFlow(unittest.TestCase):
             }), encoding="utf-8")
 
             manifest, merged = post_chatbot.load_latest_judgments(base)
+            if manifest is None:
+                self.fail("完了した検証の実行記録がありません")
             self.assertEqual(manifest["run_id"], "aaaa")
             self.assertEqual(len(merged), 1)
             self.assertEqual(merged[0]["title"], "Model 1")

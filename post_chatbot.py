@@ -276,8 +276,7 @@ def main() -> int:
     if not target_items:
         return 0
 
-    session_cookie = None
-    room_id = None
+    destination = None
     if not args.dry_run:
         if not args.login_id or not args.password:
             print("エラー: CHATBOT_LOGIN_ID と CHATBOT_PASSWORD を指定してください。", file=sys.stderr)
@@ -286,6 +285,7 @@ def main() -> int:
             # サーバー停止中に外部API(enrich_item)を叩かないよう、先にログイン・疎通確認を行う
             session_cookie = login(base_url, args.login_id, args.password, cookie_name=args.cookie_name)
             room_id = resolve_room_id(base_url, session_cookie, args.room_id, args.room_name)
+            destination = (session_cookie, room_id)
         except (RuntimeError, ValueError) as e:
             print(f"エラー: {e}", file=sys.stderr)
             return 1
@@ -303,7 +303,7 @@ def main() -> int:
             detail = None if args.no_enrich else enrich_item(it)
             post_units.append(PostUnit(build_single_item_body(it, detail=detail), [it]))
 
-    if args.dry_run:
+    if destination is None:
         print("=== DRY RUN (未送信) ===")
         print(f"Env      : {args.env} (cookie={args.cookie_name}, state={state_file.name})")
         print(f"Base URL : {base_url}")
@@ -315,6 +315,7 @@ def main() -> int:
             print(json.dumps({"body": body}, ensure_ascii=False, indent=2))
         return 0
 
+    session_cookie, room_id = destination
     for idx, (body, unit_items) in enumerate(post_units, 1):
         if idx > 1 and args.interval > 0:
             print(f"次の投稿まで {args.interval:g} 秒待機中...")

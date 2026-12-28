@@ -3,16 +3,18 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+from typing import Literal
 from unittest.mock import patch
 
 import judge
+from llm_watch.models import Judgment
 from update_readme import render, START, END, SAMPLE_START, SAMPLE_END
 
 
 ITEM = {'source': 'rel:o/r', 'key': '1', 'title': 'release', 'url': 'https://github.com/o/r/releases/1'}
 
 
-def result(status='complete'):
+def result(status: Literal['complete', 'failed'] = 'complete') -> Judgment:
     return {'summary': '検証結果', 'candidates': [{
         'id': judge.identity(ITEM), 'decision': '要検討', 'verification_status': status,
         'change': '更新内容', 'reason': '[推論] 根拠に基づく評価', 'environment': 'GPU',
@@ -38,8 +40,12 @@ class Judge(unittest.TestCase):
             selected = judge.pending_items(path, {}, newest_first=True)
             self.assertEqual([it['key'] for it in selected], ['3', '2', '1', '0', '4'])
         data = result()
-        data['candidates'] = [dict(data['candidates'][0], id=judge.identity(it))
-                              for it in items]
+        template = data['candidates'][0]
+        data['candidates'] = []
+        for item in items:
+            candidate = template.copy()
+            candidate['id'] = judge.identity(item)
+            data['candidates'].append(candidate)
         summary, detail, _ = judge.render_reports(data, items, 'run', judge.datetime.now(judge.JST))
         page = render(SAMPLE_START + SAMPLE_END, START + summary + END)
         sample = page.split(SAMPLE_END)[0]

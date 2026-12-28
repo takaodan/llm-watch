@@ -5,7 +5,7 @@ from urllib.parse import urlsplit
 from .models import Candidate, DECISIONS, identity
 
 
-def validate_result(result: dict, items: list[dict]) -> list[Candidate]:
+def validate_result(result: object, items: list[dict]) -> list[Candidate]:
     if not isinstance(result, dict) or not isinstance(result.get('summary'), str) or not result['summary'].strip():
         raise ValueError('empty summary')
     candidates = result.get('candidates')

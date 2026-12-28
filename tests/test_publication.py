@@ -9,9 +9,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from git_sync import Publisher, PublicationConflict
-import publish_reports as cron
+from scripts import publish_reports as cron
+from scripts.git_sync import Publisher, PublicationConflict
 
 
 def git(root, *args):
@@ -198,14 +197,14 @@ class Publication(unittest.TestCase):
 
     def test_timeout_preserves_pending(self):
         pending = self.prepare_pending()
-        with patch('git_sync.NETWORK_TIMEOUT', 0):
+        with patch('scripts.git_sync.NETWORK_TIMEOUT', 0):
             with self.assertRaises(subprocess.TimeoutExpired):
                 cron.main([])
         self.assertTrue(pending.exists())
         self.assertEqual(cron.main([]), 0)
 
     def test_cli(self):
-        script = Path(cron.__file__).with_name('git_sync.py')
+        script = Path(__file__).resolve().parents[1] / 'scripts/git_sync.py'
         args = ['--worktree', str(self.tree), '--branch', 'reports']
         self.assertEqual(subprocess.run([sys.executable, script, *args],
                                         stderr=subprocess.PIPE).returncode, 2)
@@ -243,7 +242,7 @@ class Publication(unittest.TestCase):
 
     def test_cron_shell_in_c_locale(self):
         import shutil
-        root = Path(cron.__file__).resolve().parents[1]
+        root = Path(__file__).resolve().parents[1]
         (self.base/'scripts').mkdir()
         for name in ('run_judge_cron.sh', 'scripts/git_sync.py', 'scripts/publish_reports.py'):
             shutil.copy(root/name, self.base/name)

@@ -21,7 +21,7 @@ class RegressionTests(unittest.TestCase):
         self.base = Path(temp.name)
 
     def test_model_does_not_follow_a_different_backend(self):
-        config = {'judge_backend': 'agy', 'judge_model': 'legacy'}
+        config: dict[str, str | dict[str, str]] = {'judge_backend': 'agy', 'judge_model': 'legacy'}
         with patch.dict(os.environ, {}, clear=True):
             self.assertIsNone(judge.resolve_model('codex', None, config))
             self.assertEqual(judge.resolve_model('agy', None, config), 'legacy')
@@ -112,3 +112,16 @@ class RegressionTests(unittest.TestCase):
                          {'summary': 'ok', 'candidates': [{'id': []}]}):
             with self.subTest(response=response), self.assertRaises(ValueError):
                 judge.validate_result(response, [])
+
+    def test_dry_run_never_logs_in_or_marks_items_sent(self):
+        args = ['test', '--dry-run', '--no-enrich', '--source', 'items']
+        item = dict(source='test', key='1', title='preview', url='https://example.org')
+        with patch.object(chat, 'BASE', self.base), patch.dict(os.environ, {}, clear=True), \
+             patch.object(chat, 'load_latest_items', return_value=(None, [item])), \
+             patch.object(chat, 'login') as login, patch.object(chat, 'post_to_room') as post, \
+             patch.object(sys, 'argv', args), patch.object(sys, 'stdout', io.StringIO()) as output:
+            self.assertEqual(chat.main(), 0)
+        self.assertIn('preview', output.getvalue())
+        login.assert_not_called()
+        post.assert_not_called()
+        self.assertFalse(chat.sent_state_path(self.base, 'dev').exists())

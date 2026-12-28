@@ -89,7 +89,8 @@ def render_reports(result: Judgment, items: list[dict], run_id: str, now: dateti
     return '\n'.join(summary), '\n'.join(detail), evidence.isoformat() if evidence else None
 
 
-def render_index(old_report, summary, run_id, now, count, publication):
+def render_index(old_report: str, summary: str, run_id: str, now: datetime,
+                 count: int, publication: bool) -> str:
     """既存の検証履歴だけを引き継ぎ、生成文からは履歴を作らない。"""
     old_history = old_report.split('## 検証履歴', 1)[1].strip() if '## 検証履歴' in old_report else '| 確認日 | 対象 | 結果 |\n| --- | --- | --- |'
     row = f'| {now:%Y-%m-%d %H:%M} JST | {count}件 | [検証レポート](judgments/{run_id}/README.md) |'
