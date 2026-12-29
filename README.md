@@ -13,13 +13,13 @@ LLM Watchは、LLMと推論ランタイムの更新を追い、追加調査や�
 
 <!-- verification-sample:start -->
 
-<p align="right">Updated 2026-12-28 10:31:07（JST）</p>
+<p align="right">Updated 2026-12-29 10:30:55（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [b13733](https://github.com/ggml-org/llama.cpp/releases/tag/b13733) | \[事実\] ggml-org/llama.cpp のプレリリース b13733で、PR #33975「llama : opt-in BF16 activations (`--act-type bf16`)」が収録されました（ 取得日: 2026-12-28T10:30:24+09:… | 🟢 要実測 | PR #33975 の評価環境: DGX Spark, `-fa on -ub 2048`, ABBA order, `--act-type f32` → `bf16`（ 取得日: 2026-12-2… |
-| New [cmd: preserve model system prompt when saving from a parent model](https://github.com/ollama/ollama/pull/20973) | \[事実\] ollama/ollama の PR #20973「cmd: preserve model system prompt when saving from a parent model」（作成日時: 2026-12-27T14:56:53Z, state: open, m… | 🟡 保留 | 該当なし（未マージPR。本文に特定ハードウェア・バックエンドの評価条件の記載なし）。 |
-| New [server: preserve numeric tool arguments from local model parsers](https://github.com/ollama/ollama/pull/20970) | \[事実\] ollama/ollama の PR #20970「server: preserve numeric tool arguments from local model parsers」（作成日時: 2026-12-27T14:41:07Z, state: open, me… | 🟡 保留 | 投稿者が PR 本文に記載したテストコマンド: `go test -count=1 ./server ./api ./model/parsers ./middleware ./openai ./ant… |
+| New [b13755](https://github.com/ggml-org/llama.cpp/releases/tag/b13755) | PR #35798を収録したリリース。PLaMo 2のMamba出力射影（ssm_out）について、F16または量子化重みのときに各トークン入力を平均絶対値（最小1にクランプ）で除算し、演算後に乗算し直すことでNaN発生を防ぐ。F32/BF16重みは従来グラフを維持。 | 🟢 要実測 | 投稿者の検証環境: Intel Xeon Silver 4210、NVIDIA L40S（CUDA）、対象モデル pfnet/plamo-2-1b。比較基準: master (3eb48dc7e)。 |
+| New [b13758: llama_moe_cache: add disk-backed host cache (#33248)](https://github.com/ggml-org/llama.cpp/releases/tag/b13758) | PR #33248を収録したリリース。MoEのrouted experts向けに、モデルファイルとデバイスキャッシュの間にホストRAM階層（GGUF -&gt; host tier -&gt; device cache）を追加。サイズは--moe-cache-host-mibまたは--moe… | 🟢 要実測 | 対象バックエンド: MoE routed expertsのホストRAM/デバイスキャッシュ（GPUオフロード併用時を含む）。具体的なベンチマーク環境・数値は確認したPR冒頭には記載なし。 |
+| New [b13754](https://github.com/ggml-org/llama.cpp/releases/tag/b13754) | PR #36068を収録したリリース。CUDAバックエンドのMMVQカーネル設定をMMQと同様のconfigシステムへリファクタリングし、GPUアーキテクチャ・ggml型・バッチサイズごとにテンプレートパラメータを設定可能にした。 | 🔴 対象外 | 対象バックエンド: CUDA（MMVQカーネル）。投稿者のクラスタ環境で性能とコンパイル時間を測定（詳細なGPU型番・数値はPR本文に記載なし）。 |
 
 <!-- verification-sample:end -->
 
