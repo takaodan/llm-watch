@@ -1,0 +1,47 @@
+[
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13755",
+    "title": "b13755",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13755",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-28T14:59:05Z",
+    "fetched": "2026-12-28T15:00:01+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13758",
+    "title": "b13758: llama_moe_cache: add disk-backed host cache (#33248)",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13758",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-28T14:36:35Z",
+    "fetched": "2026-12-28T15:00:01+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13754",
+    "title": "b13754",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13754",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-28T14:23:09Z",
+    "fetched": "2026-12-28T15:00:01+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  },
+  {
+    "key": "36127",
+    "title": "ggml-quants: floor K-quant super-block scales that would round to zero in fp16",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/36127",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-28T14:05:15Z",
+    "fetched": "2026-12-28T15:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  },
+  {
+    "key": "tag:github.com,2008:Repository/612354784/b13753",
+    "title": "b13753",
+    "url": "https://github.com/ggml-org/llama.cpp/releases/tag/b13753",
+    "kind": "GitHub release: ggml-org/llama.cpp",
+    "event_time": "2026-12-28T13:57:14Z",
+    "fetched": "2026-12-28T15:00:01+00:00",
+    "source": "rel:ggml-org/llama.cpp"
+  }
+]
