@@ -13,13 +13,13 @@ LLM Watchは、LLMと推論ランタイムの更新を追い、追加調査や�
 
 <!-- verification-sample:start -->
 
-<p align="right">Updated 2026-12-29 10:30:55（JST）</p>
+<p align="right">Updated 2026-12-30 10:31:11（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [b13755](https://github.com/ggml-org/llama.cpp/releases/tag/b13755) | PR #35798を収録したリリース。PLaMo 2のMamba出力射影（ssm_out）について、F16または量子化重みのときに各トークン入力を平均絶対値（最小1にクランプ）で除算し、演算後に乗算し直すことでNaN発生を防ぐ。F32/BF16重みは従来グラフを維持。 | 🟢 要実測 | 投稿者の検証環境: Intel Xeon Silver 4210、NVIDIA L40S（CUDA）、対象モデル pfnet/plamo-2-1b。比較基準: master (3eb48dc7e)。 |
-| New [b13758: llama_moe_cache: add disk-backed host cache (#33248)](https://github.com/ggml-org/llama.cpp/releases/tag/b13758) | PR #33248を収録したリリース。MoEのrouted experts向けに、モデルファイルとデバイスキャッシュの間にホストRAM階層（GGUF -&gt; host tier -&gt; device cache）を追加。サイズは--moe-cache-host-mibまたは--moe… | 🟢 要実測 | 対象バックエンド: MoE routed expertsのホストRAM/デバイスキャッシュ（GPUオフロード併用時を含む）。具体的なベンチマーク環境・数値は確認したPR冒頭には記載なし。 |
-| New [b13754](https://github.com/ggml-org/llama.cpp/releases/tag/b13754) | PR #36068を収録したリリース。CUDAバックエンドのMMVQカーネル設定をMMQと同様のconfigシステムへリファクタリングし、GPUアーキテクチャ・ggml型・バッチサイズごとにテンプレートパラメータを設定可能にした。 | 🔴 対象外 | 対象バックエンド: CUDA（MMVQカーネル）。投稿者のクラスタ環境で性能とコンパイル時間を測定（詳細なGPU型番・数値はPR本文に記載なし）。 |
+| New [\[Docs\] Add LFM2-2.6B to batch invariance tested models](https://github.com/vllm-project/vllm/pull/78847) | \[事実\] docs/features/batch_invariance.md に1行を追加し、密モデル LiquidAI/LFM2-2.6B（22 ShortConv層 + 8 full-attention層）を batch invariance 検証済みモデル一覧の LFM2 … | 🔵 要検討 | \[事実\] NVIDIA GeForce RTX 5090 (SM 12.0, BF16, TP=1)、WSL2、Ubuntu 24.04、driver 621.47、Python 3.14.11、Py… |
+| New [\[Bugfix\] Clear error for unsupported zero_expert_type](https://github.com/vllm-project/vllm/pull/78844) | \[事実\] vllm/model_executor/layers/fused_moe/fused_moe.py の zero_experts_compute_triton で、identity 以外の zero_expert_type に対し UnboundLocalError で… | 🟡 保留 | \[事実\] RTX 2070、Python 3.13.12、vLLM 0.36.0 ビルド（コミット 6f6db86）に変更ファイルを上書きして単体テスト実行。エンドツーエンドのサービング実行はなし。 |
+| New [docs : regenerate Metal op support table](https://github.com/ggml-org/llama.cpp/pull/36240) | \[事実\] Apple M4 Pro 上で test-backend-ops support --output csv -b MTL0 と scripts/create_ops_docs.py を実行し、docs/ops/Metal.csv と docs/ops.md を再生成する… | 🔵 要検討 | \[事実\] Apple M4 Pro、コミット 333ab2e26dcde7a169f85dade54aa1de3845265d、Release ビルド、-DGGML_METAL=ON。 |
 
 <!-- verification-sample:end -->
 
