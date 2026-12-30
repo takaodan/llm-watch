@@ -8,34 +8,34 @@
 
 | レポート更新日時（JST） | 出典の最終確認日時（JST） | 最新の検知日時（JST） |
 | --- | --- | --- |
-| 2026-12-29 10:30:55 | 2026-12-29T10:30:22+09:00 | 2026-12-29T00:00:01+09:00 |
+| 2026-12-30 10:31:11 | 2026-12-30T10:30:11+09:00 | 2026-12-30T06:00:01+09:00 |
 
 検証完了 5件 ／ 検証不能 0件。
 
 | 要検討 | 要実測 | 保留 | 対象外 |
 | :---: | :---: | :---: | :---: |
-| 2件 | 2件 | 0件 | 1件 |
+| 2件 | 2件 | 1件 | 0件 |
 
-ggml-org/llama.cppのリリース4件と未マージPR 1件を検証した。b13755（PLaMo 2のssm_out NaN修正）とb13758（MoE向けdisk-backed host cache追加）は「要実測」、b13753（DistilBERT分類のReLU修正、既存GGUFは再変換が必要）と未マージPR #36127（K-quant極小スケールのfp16ゼロ丸め修正）は「要検討」、b13754（CUDA MMVQ設定のリファクタリング）は現時点で挙動変化を意図しないため「対象外」と判定した。全候補で第三者による再現は未確認。
+2026年12月29日に作成されたvLLMとllama.cppの未マージPR 5件を一次ソースで確認した。Vulkanの非連続ARGMAX対応とBERTリランカーのtoken type修正の2件は要実測、LFM2-2.6Bのbatch invariance検証ドキュメント追加とMetal演算対応表の再生成の2件は要検討、未サポートのzero_expert_typeに対するエラー明確化は保留と判定した。いずれも第三者による再現は未確認である。
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [b13755](https://github.com/ggml-org/llama.cpp/releases/tag/b13755) | PR #35798を収録したリリース。PLaMo 2のMamba出力射影（ssm_out）について、F16または量子化重みのときに各トークン入力を平均絶対値（最小1にクランプ）で除算し、演算後に乗算し直すことでNaN発生を防ぐ。F32/BF16重みは従来グラフを維持。 | 🟢 要実測 | 投稿者の検証環境: Intel Xeon Silver 4210、NVIDIA L40S（CUDA）、対象モデル pfnet/plamo-2-1b。比較基準: master (3eb48dc7e)。 |
-| New [b13758: llama_moe_cache: add disk-backed host cache (#33248)](https://github.com/ggml-org/llama.cpp/releases/tag/b13758) | PR #33248を収録したリリース。MoEのrouted experts向けに、モデルファイルとデバイスキャッシュの間にホストRAM階層（GGUF -&gt; host tier -&gt; device cache）を追加。サイズは--moe-cache-host-mibまたは--moe… | 🟢 要実測 | 対象バックエンド: MoE routed expertsのホストRAM/デバイスキャッシュ（GPUオフロード併用時を含む）。具体的なベンチマーク環境・数値は確認したPR冒頭には記載なし。 |
-| New [b13754](https://github.com/ggml-org/llama.cpp/releases/tag/b13754) | PR #36068を収録したリリース。CUDAバックエンドのMMVQカーネル設定をMMQと同様のconfigシステムへリファクタリングし、GPUアーキテクチャ・ggml型・バッチサイズごとにテンプレートパラメータを設定可能にした。 | 🔴 対象外 | 対象バックエンド: CUDA（MMVQカーネル）。投稿者のクラスタ環境で性能とコンパイル時間を測定（詳細なGPU型番・数値はPR本文に記載なし）。 |
-| New [ggml-quants: floor K-quant super-block scales that would round to zero in fp16](https://github.com/ggml-org/llama.cpp/pull/36127) | 未マージPR（確認時点でopen）。Q4_K・Q5_K・Q6_Kの行量子化器で、極小振幅ブロックのスーパーブロックスケール（Q4_K/Q5_Kはdminも）がfp16で0に丸められる場合に、最小非ゼロfp16サブノーマル（2^-24）へ下限クランプし、全ゼロへの逆量子化を防ぐ修正… | 🔵 要検討 | 投稿者の検証: ref量子化器に対する小規模ラウンドトリップハーネスおよびtest-quantize-fns。ハードウェア詳細はPR本文冒頭に記載なし。 |
-| New [b13753](https://github.com/ggml-org/llama.cpp/releases/tag/b13753) | PR #35946を収録したリリース。DistilBERT系列分類モデルの変換・実行時にpre-classifierとclassifierの間でReLUを使うよう修正（Fixes #35941）。pre_classifier.weightを検出した場合にbert.classifi… | 🔵 要検討 | 投稿者の検証環境: Windows CPU。ベースライン525dba5653。F16 GGUFとFP32 Transformers 4.57.6を比較（DistilBERTリビジョン 714eb0fa… |
+| New [\[Docs\] Add LFM2-2.6B to batch invariance tested models](https://github.com/vllm-project/vllm/pull/78847) | \[事実\] docs/features/batch_invariance.md に1行を追加し、密モデル LiquidAI/LFM2-2.6B（22 ShortConv層 + 8 full-attention層）を batch invariance 検証済みモデル一覧の LFM2 … | 🔵 要検討 | \[事実\] NVIDIA GeForce RTX 5090 (SM 12.0, BF16, TP=1)、WSL2、Ubuntu 24.04、driver 621.47、Python 3.14.11、Py… |
+| New [\[Bugfix\] Clear error for unsupported zero_expert_type](https://github.com/vllm-project/vllm/pull/78844) | \[事実\] vllm/model_executor/layers/fused_moe/fused_moe.py の zero_experts_compute_triton で、identity 以外の zero_expert_type に対し UnboundLocalError で… | 🟡 保留 | \[事実\] RTX 2070、Python 3.13.12、vLLM 0.36.0 ビルド（コミット 6f6db86）に変更ファイルを上書きして単体テスト実行。エンドツーエンドのサービング実行はなし。 |
+| New [docs : regenerate Metal op support table](https://github.com/ggml-org/llama.cpp/pull/36240) | \[事実\] Apple M4 Pro 上で test-backend-ops support --output csv -b MTL0 と scripts/create_ops_docs.py を実行し、docs/ops/Metal.csv と docs/ops.md を再生成する… | 🔵 要検討 | \[事実\] Apple M4 Pro、コミット 333ab2e26dcde7a169f85dade54aa1de3845265d、Release ビルド、-DGGML_METAL=ON。 |
+| New [vulkan : support non-contiguous ARGMAX](https://github.com/ggml-org/llama.cpp/pull/36239) | \[事実\] ggml/src/ggml-vulkan/vulkan-shaders/argmax.comp と ggml/src/ggml-vulkan/ggml-vulkan.cpp を変更し、Vulkan バックエンドで非連続・非アライメントの ARGMAX テンソルに対応する… | 🟢 要実測 | \[事実\] Vulkan0: Intel(R) Graphics (RPL-P), Mesa。 |
+| New [model : fix token types for BERT rerankers](https://github.com/ggml-org/llama.cpp/pull/36238) | \[事実\] src/models/bert.cpp を変更し、--pooling rank かつ WPM 語彙の BERT リランカーで各シーケンスの最初の \[SEP\] 以降のトークンに token type 1 を設定する未マージPR。batch や API の変更はない。Fix… | 🟢 要実測 | \[事実\] CPU、F32 重み（ms-marco-MiniLM-L6-v2、ms-marco-TinyBERT-L2-v2、all-MiniLM-L6-v2）、F16 重み（jina-reranker… |
 
 > [!NOTE]
 > 投稿者の測定・第三者による再現・利用者の実測を区別します。「要検討」は、採用の決定や性能の優位性を示すものではありません。
 
-**[詳細レポート](judgments/2026-12-29T103002+0900-fb1175a5/README.md)**
+**[詳細レポート](judgments/2026-12-30T103002+0900-c0a3c229/README.md)**
 
-- **b13755：** 未確認 — 第三者による再現の有無（未調査・未確認）。／利用者による実測（未実施）。／トークン当たりの処理速度への影響値（PR冒頭では未確認）。
-- **b13758: llama_moe_cache: add disk-backed host cache (#33248)：** 未確認 — 投稿者および第三者による速度・メモリベンチマーク数値（確認したPR冒頭には記載なし）。／利用者による実測（未実施）。
-- **b13754：** 未確認 — 投稿者のクラスタの具体的なGPU構成とベンチマーク数値（未確認）。／第三者による再現の有無（未調査・未確認）。
-- **ggml-quants: floor K-quant super-block scales that would round to zero in fp16：** 未確認 — imatrix（impl）経路における小振幅ブロックでの実測結果（投稿者も未実施と明記）。／第三者による再現の有無（未調査・未確認）。／マージおよび収録リリースの有無（未マージ）。
-- **b13753：** 未確認 — 第三者による再現の有無（未調査・未確認）。／GPUバックエンドや他モデルでの検証結果（未確認）。
+- **\[Docs\] Add LFM2-2.6B to batch invariance tested models：** 未確認 — マージ可否および収録予定の vLLM リリースバージョンは未確認。／第三者による再現の有無は未確認。／モデルの重み・ライセンス原文の個別確認は今回未実施（本候補はランタイムのドキュメント更新PR）。
+- **\[Bugfix\] Clear error for unsupported zero_expert_type：** 未確認 — マージ可否、#49087 との競合解消方針、収録予定リリースは未確認。／第三者による再現の有無は未確認。
+- **docs : regenerate Metal op support table：** 未確認 — マージ可否および収録予定の llama.cpp リリースは未確認。／Apple M4 Pro 以外の Apple Silicon 環境での Metal 演算サポート一致状況は未確認。／第三者による再現の有無は未確認。
+- **vulkan : support non-contiguous ARGMAX：** 未確認 — マージ可否および収録予定の llama.cpp リリースは未確認。／AMD/NVIDIA 等の別 Vulkan GPU・ドライバでの正当性と性能は未確認。／第三者による再現の有無は未確認。
+- **model : fix token types for BERT rerankers：** 未確認 — マージ可否および収録予定の llama.cpp リリースは未確認。／llama-server の /v1/rerank エンドポイント経由および量子化重み（Q4_K_M 等）での動作・精度は未確認。／第三者による再現の有無は未確認。
 
 <!-- verification-summary:end -->
 
@@ -43,6 +43,7 @@ ggml-org/llama.cppのリリース4件と未マージPR 1件を検証した。b13
 
 | 根拠の確認日（JST） | 対象 | 結果 |
 | --- | --- | --- |
+| 2026-12-30 10:30 JST | 5件 | [検証レポート](judgments/2026-12-30T103002+0900-c0a3c229/README.md) |
 | 2026-12-29 10:30 JST | 5件 | [検証レポート](judgments/2026-12-29T103002+0900-fb1175a5/README.md) |
 | 2026-12-28 10:30 JST | 5件 | [検証レポート](judgments/2026-12-28T103002+0900-5a020a88/README.md) |
 | 2026-12-27 10:30 JST | 5件 | [検証レポート](judgments/2026-12-27T103002+0900-c2347bc0/README.md) |

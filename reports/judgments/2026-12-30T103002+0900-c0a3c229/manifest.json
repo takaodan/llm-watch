@@ -1,0 +1,17 @@
+{
+  "run_id": "2026-12-30T103002+0900-c0a3c229",
+  "status": "complete",
+  "backend": "agy",
+  "started_at": "2026-12-30T10:30:02.473124+09:00",
+  "candidate_ids": [
+    "pr:vllm-project/vllm|78847",
+    "pr:vllm-project/vllm|78844",
+    "pr:ggml-org/llama.cpp|36240",
+    "pr:ggml-org/llama.cpp|36239",
+    "pr:ggml-org/llama.cpp|36238"
+  ],
+  "evidence_checked_at": "2026-12-30T10:30:11+09:00",
+  "model": "gemini-helium-low",
+  "presentation_updated_at": "2026-12-30T10:31:11.912655+09:00",
+  "input_sha256": "0e4140081982fdf5aabf0ba0c4c92d50b4edac00b833369ba15d767d45a5d672"
+}

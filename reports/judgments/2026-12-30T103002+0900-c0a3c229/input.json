@@ -1,0 +1,47 @@
+[
+  {
+    "key": "78847",
+    "title": "[Docs] Add LFM2-2.6B to batch invariance tested models",
+    "url": "https://github.com/vllm-project/vllm/pull/78847",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-29T20:48:19Z",
+    "fetched": "2026-12-29T21:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "78844",
+    "title": "[Bugfix] Clear error for unsupported zero_expert_type",
+    "url": "https://github.com/vllm-project/vllm/pull/78844",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2026-12-29T20:31:37Z",
+    "fetched": "2026-12-29T21:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "36240",
+    "title": "docs : regenerate Metal op support table",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/36240",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-29T19:45:50Z",
+    "fetched": "2026-12-29T21:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  },
+  {
+    "key": "36239",
+    "title": "vulkan : support non-contiguous ARGMAX",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/36239",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-29T19:25:41Z",
+    "fetched": "2026-12-29T21:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  },
+  {
+    "key": "36238",
+    "title": "model : fix token types for BERT rerankers",
+    "url": "https://github.com/ggml-org/llama.cpp/pull/36238",
+    "kind": "GitHub PR: ggml-org/llama.cpp",
+    "event_time": "2026-12-29T19:10:13Z",
+    "fetched": "2026-12-29T21:00:01+00:00",
+    "source": "pr:ggml-org/llama.cpp"
+  }
+]
