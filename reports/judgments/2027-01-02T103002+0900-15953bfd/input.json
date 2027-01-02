@@ -1,0 +1,47 @@
+[
+  {
+    "key": "21201",
+    "title": "llm: skip split model dirs that can't be pruned",
+    "url": "https://github.com/ollama/ollama/pull/21201",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2027-01-01T08:24:42Z",
+    "fetched": "2027-01-01T09:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "79521",
+    "title": "[Test][MRV2] Cover CUDA graph release in the runner and draft model",
+    "url": "https://github.com/vllm-project/vllm/pull/79521",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2027-01-01T08:10:17Z",
+    "fetched": "2027-01-01T09:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "21200",
+    "title": "llm: keep split model dirs when OLLAMA_NOPRUNE is set",
+    "url": "https://github.com/ollama/ollama/pull/21200",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2027-01-01T08:04:54Z",
+    "fetched": "2027-01-01T09:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  },
+  {
+    "key": "79520",
+    "title": "[Bugfix][Core] Unify mixed block sizes for all-local-attention models when HMA is off",
+    "url": "https://github.com/vllm-project/vllm/pull/79520",
+    "kind": "GitHub PR: vllm-project/vllm",
+    "event_time": "2027-01-01T07:45:58Z",
+    "fetched": "2027-01-01T09:00:01+00:00",
+    "source": "pr:vllm-project/vllm"
+  },
+  {
+    "key": "21199",
+    "title": "server: skip split model dir pruning when OLLAMA_NOPRUNE is set",
+    "url": "https://github.com/ollama/ollama/pull/21199",
+    "kind": "GitHub PR: ollama/ollama",
+    "event_time": "2027-01-01T07:45:17Z",
+    "fetched": "2027-01-01T09:00:01+00:00",
+    "source": "pr:ollama/ollama"
+  }
+]
