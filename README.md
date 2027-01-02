@@ -13,13 +13,13 @@ LLM Watchは、LLMと推論ランタイムの更新を追い、追加調査や�
 
 <!-- verification-sample:start -->
 
-<p align="right">Updated 2026-12-30 10:31:11（JST）</p>
+<p align="right">Updated 2027-01-02 10:30:50（JST）</p>
 
 | 新着 | 更新内容 | 判定 | 評価環境 |
 | --- | --- | --- | --- |
-| New [\[Docs\] Add LFM2-2.6B to batch invariance tested models](https://github.com/vllm-project/vllm/pull/78847) | \[事実\] docs/features/batch_invariance.md に1行を追加し、密モデル LiquidAI/LFM2-2.6B（22 ShortConv層 + 8 full-attention層）を batch invariance 検証済みモデル一覧の LFM2 … | 🔵 要検討 | \[事実\] NVIDIA GeForce RTX 5090 (SM 12.0, BF16, TP=1)、WSL2、Ubuntu 24.04、driver 621.47、Python 3.14.11、Py… |
-| New [\[Bugfix\] Clear error for unsupported zero_expert_type](https://github.com/vllm-project/vllm/pull/78844) | \[事実\] vllm/model_executor/layers/fused_moe/fused_moe.py の zero_experts_compute_triton で、identity 以外の zero_expert_type に対し UnboundLocalError で… | 🟡 保留 | \[事実\] RTX 2070、Python 3.13.12、vLLM 0.36.0 ビルド（コミット 6f6db86）に変更ファイルを上書きして単体テスト実行。エンドツーエンドのサービング実行はなし。 |
-| New [docs : regenerate Metal op support table](https://github.com/ggml-org/llama.cpp/pull/36240) | \[事実\] Apple M4 Pro 上で test-backend-ops support --output csv -b MTL0 と scripts/create_ops_docs.py を実行し、docs/ops/Metal.csv と docs/ops.md を再生成する… | 🔵 要検討 | \[事実\] Apple M4 Pro、コミット 333ab2e26dcde7a169f85dade54aa1de3845265d、Release ビルド、-DGGML_METAL=ON。 |
+| New [llm: skip split model dirs that can't be pruned](https://github.com/ollama/ollama/pull/21201) | ollama/ollama PR #21201（open、未マージ）。起動時に古い .ollama-split-* ディレクトリを削除できない場合、PruneSplitModelDirs がエラーを返して Serve が終了する挙動を改め、警告ログを出して起動を続行する（blob… | 🟡 保留 | 投稿者の確認環境: macOS（GPU・CPU型番等の詳細は未記載）。Go の llm / server テスト。バックエンド依存の変更ではない。 |
+| New [\[Test\]\[MRV2\] Cover CUDA graph release in the runner and draft model](https://github.com/vllm-project/vllm/pull/79521) | vllm-project/vllm PR #79521（open、未マージ）。GPUModelRunner.release_graphs に対する CPU テストを1件追加する（1ファイル変更、+47/-0）。本番コードの変更なし。 | 🔴 対象外 | 投稿者の確認環境: Windows CPU（ローカル互換シム使用）。スキップされた1件のテストは CUDA または ROCm が必要。 |
+| New [llm: keep split model dirs when OLLAMA_NOPRUNE is set](https://github.com/ollama/ollama/pull/21200) | ollama/ollama PR #21200（open、未マージ）。OLLAMA_NOPRUNE 設定時に PruneSplitModelDirs が早期リターンし、起動時に古い .ollama-split-* ディレクトリを削除しないようにする修正（#21197 対応、2ファ… | 🟡 保留 | 投稿者の確認環境: OS・ハードウェア詳細は未記載。Go の llm・server・envconfig テストおよび一時モデルディレクトリでの ollama serve 実行。 |
 
 <!-- verification-sample:end -->
 
